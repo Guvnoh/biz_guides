@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { Icons, getIconForGuide } from './Icons'
 import { api } from '../api'
 import { guides, BusinessGuide } from '../data/guides'
@@ -9,6 +10,7 @@ interface BusinessSelectDialogProps {
 }
 
 export function BusinessSelectDialog({ onComplete }: BusinessSelectDialogProps) {
+  const navigate = useNavigate()
   const { setUser } = useAuth()
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
   const [step, setStep] = useState<'select' | 'awarded'>('select')
@@ -65,36 +67,46 @@ export function BusinessSelectDialog({ onComplete }: BusinessSelectDialogProps) 
   }
 
   if (step === 'awarded') {
-    const Icon = awardedGuide ? Icons[getIconForGuide(awardedGuide.icon)] : Icons.CheckCircle
+    const handleCheckItOut = () => {
+      onComplete()
+      if (awardedGuide) navigate(`/guide/${awardedGuide.id}`)
+    }
+
     return (
       <div className="dialog-overlay">
         <div className="dialog dialog-awarded" onClick={(e) => e.stopPropagation()}>
-          <div className="awarded-icon">
-            <Icon />
-          </div>
-          <h3>Welcome to BizGuides!</h3>
-          <div className="dialog-sub">
-            {awardedGuide
-              ? `We've unlocked "${awardedGuide.name}" for you — completely free!`
-              : 'Enjoy your free guide and start your business journey!'}
-          </div>
-          {awardedGuide && (() => {
-            const AwdIcon = Icons[getIconForGuide(awardedGuide.icon)]
-            return (
-              <div className="awarded-card" style={{ borderLeftColor: awardedGuide.color }}>
-                <div className="awarded-card-icon" style={{ background: awardedGuide.color }}>
-                  <AwdIcon />
-                </div>
-                <div>
-                  <div className="awarded-card-name">{awardedGuide.name}</div>
-                  <div className="awarded-card-capital">{awardedGuide.minCapital} starting capital</div>
-                </div>
+          {awardedGuide ? (
+            <>
+              <div className="awarded-badge">Congratulations!</div>
+              <div className="awarded-image">
+                <img src={awardedGuide.imageUrl} alt={awardedGuide.name} />
               </div>
-            )
-          })()}
-          <button className="btn-auth" onClick={onComplete}>
-            Start Exploring
-          </button>
+              <h3>You've won a free guide!</h3>
+              <div className="dialog-sub">
+                <strong>{awardedGuide.name}</strong> has been unlocked for you — completely free.
+              </div>
+              <div className="awarded-meta">
+                <span>{awardedGuide.steps.length} Steps</span>
+                <span>{awardedGuide.minCapital}</span>
+              </div>
+              <button className="btn-auth" onClick={handleCheckItOut}>
+                Check it out
+              </button>
+              <button className="btn-skip" onClick={onComplete}>
+                Maybe later
+              </button>
+            </>
+          ) : (
+            <>
+              <h3>Welcome to BizGuides!</h3>
+              <div className="dialog-sub">
+                Enjoy your free guide and start your business journey!
+              </div>
+              <button className="btn-auth" onClick={onComplete}>
+                Start Exploring
+              </button>
+            </>
+          )}
         </div>
       </div>
     )

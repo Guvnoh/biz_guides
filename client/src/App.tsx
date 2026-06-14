@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import { AuthProvider, useAuth } from './components/AuthContext'
 import { Header } from './components/Header'
+import { ScrollToTop } from './components/ScrollToTop'
 import { BusinessSelectDialog } from './components/BusinessSelectDialog'
 import { HomePage } from './pages/HomePage'
 import { GuidesPage } from './pages/GuidesPage'
@@ -62,6 +63,7 @@ function AppContent() {
 export default function App() {
   return (
     <BrowserRouter>
+      <ScrollToTop />
       <AuthProvider>
         <AppContent />
       </AuthProvider>
