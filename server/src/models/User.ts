@@ -6,6 +6,10 @@ export interface IUser extends Document {
   password: string
   name: string
   role: 'user' | 'admin'
+  selectedBusinesses: string[]
+  hasSeenOnboarding: boolean
+  freeGuideAwarded: boolean
+  awardedGuide: string
   comparePassword(candidate: string): Promise<boolean>
 }
 
@@ -14,6 +18,10 @@ const UserSchema = new Schema<IUser>({
   password: { type: String, required: true },
   name: { type: String, required: true },
   role: { type: String, enum: ['user', 'admin'], default: 'user' },
+  selectedBusinesses: { type: [String], default: [] },
+  hasSeenOnboarding: { type: Boolean, default: false },
+  freeGuideAwarded: { type: Boolean, default: false },
+  awardedGuide: { type: String, default: '' },
 }, { timestamps: true })
 
 UserSchema.pre('save', async function (next) {

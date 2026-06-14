@@ -1,5 +1,13 @@
 import { BusinessGuide, QaItem } from './data/guides'
 
+interface AuthUser {
+  id: string
+  email: string
+  name: string
+  role: string
+  hasSeenOnboarding: boolean
+}
+
 const BASE = '/api'
 
 function authHeaders(): HeadersInit {
@@ -55,18 +63,23 @@ export const api = {
 
   // Auth
   signup: (email: string, password: string, name: string) =>
-    fetchJSON<{ token: string; user: { id: string; email: string; name: string; role: string } }>(
+    fetchJSON<{ token: string; user: AuthUser }>(
       '/auth/signup', { method: 'POST', body: JSON.stringify({ email, password, name }) },
     ),
   login: (email: string, password: string) =>
-    fetchJSON<{ token: string; user: { id: string; email: string; name: string; role: string } }>(
+    fetchJSON<{ token: string; user: AuthUser }>(
       '/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) },
     ),
   me: () =>
-    fetchJSON<{ user: { id: string; email: string; name: string; role: string } }>('/auth/me'),
+    fetchJSON<{ user: AuthUser }>('/auth/me'),
   changePassword: (currentPassword: string, newPassword: string) =>
     fetchJSON<{ success: boolean }>('/auth/change-password', {
       method: 'POST',
       body: JSON.stringify({ currentPassword, newPassword }),
+    }),
+  completeOnboarding: (selectedIds: string[]) =>
+    fetchJSON<{ success: boolean; awardedGuide: string; awardedGuideName: string }>('/auth/onboard', {
+      method: 'POST',
+      body: JSON.stringify({ selectedIds }),
     }),
 }

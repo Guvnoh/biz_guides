@@ -1674,6 +1674,176 @@ input, textarea {
   margin-top: 8px;
 }
 
+/* ============ ONBOARDING DIALOG ============ */
+.dialog-select {
+  max-width: 640px;
+}
+
+.dialog-awarded {
+  max-width: 420px;
+  text-align: center;
+}
+
+.dialog-awarded .dialog-sub {
+  margin-bottom: 24px;
+}
+
+.awarded-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--gold-light);
+  color: var(--gold-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 16px;
+}
+
+.awarded-icon svg {
+  width: 28px;
+  height: 28px;
+}
+
+.awarded-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: var(--surface-light);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 24px;
+  border-left: 4px solid var(--gold);
+  text-align: left;
+}
+
+.awarded-card-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.awarded-card-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.awarded-card-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--dark-text);
+}
+
+.awarded-card-capital {
+  font-size: 13px;
+  color: var(--light-text);
+  margin-top: 2px;
+}
+
+.business-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 20px 0;
+}
+
+.business-option {
+  position: relative;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  padding: 16px 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: center;
+}
+
+.business-option:hover {
+  border-color: var(--gold);
+  background: var(--gold-light);
+}
+
+.business-option.selected {
+  border-color: var(--nigerian-green);
+  background: #F0FFF4;
+}
+
+.business-option-check {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 20px;
+  height: 20px;
+  color: var(--nigerian-green);
+}
+
+.business-option-check svg {
+  width: 20px;
+  height: 20px;
+}
+
+.business-option-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  margin: 0 auto 8px;
+}
+
+.business-option-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.business-option-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--dark-text);
+  margin-bottom: 2px;
+}
+
+.business-option-capital {
+  font-size: 12px;
+  color: var(--nigerian-green);
+  font-weight: 500;
+}
+
+.btn-skip {
+  display: block;
+  width: 100%;
+  height: 44px;
+  border-radius: 10px;
+  background: none;
+  color: var(--light-text);
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.2s;
+  margin-top: 8px;
+}
+
+.btn-skip:hover {
+  color: var(--medium-text);
+  background: var(--surface-light);
+}
+
+.btn-skip:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .business-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* ============ RESPONSIVE ============ */
 @media (max-width: 768px) {
   .page-container {

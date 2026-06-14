@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
-import { AuthProvider } from './components/AuthContext'
+import { AuthProvider, useAuth } from './components/AuthContext'
 import { Header } from './components/Header'
+import { BusinessSelectDialog } from './components/BusinessSelectDialog'
 import { HomePage } from './pages/HomePage'
 import { GuidesPage } from './pages/GuidesPage'
 import { GuideDetailPage } from './pages/GuideDetailPage'
@@ -10,49 +11,59 @@ import { LoginPage } from './pages/LoginPage'
 import { SignupPage } from './pages/SignupPage'
 import { AdminPage } from './pages/AdminPage'
 
+function AppContent() {
+  const { user, loading } = useAuth()
+  const showOnboarding = !loading && user && !user.hasSeenOnboarding
+
+  return (
+    <div className="app-wrapper">
+      <Header />
+      <div className="main-content">
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/guides" element={<GuidesPage />} />
+          <Route path="/guide/:guideId" element={<GuideDetailPage />} />
+          <Route path="/qa" element={<QAPage />} />
+          <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/signup" element={<SignupPage />} />
+          <Route path="/admin" element={<AdminPage />} />
+        </Routes>
+      </div>
+      {showOnboarding && <BusinessSelectDialog onComplete={() => {}} />}
+      <footer className="site-footer">
+        <div className="footer-inner">
+          <div className="footer-brand">
+            <div className="footer-logo">BizGuides</div>
+            <p>Empowering Nigerian entrepreneurs with step-by-step business guides. Start small, win big.</p>
+          </div>
+          <div className="footer-col">
+            <h4>Pages</h4>
+            <a href="/">Home</a>
+            <a href="/guides">Guides</a>
+            <a href="/qa">Q&A</a>
+            <a href="/profile">Profile</a>
+          </div>
+          <div className="footer-col">
+            <h4>Support</h4>
+            <a href="mailto:hello@bizguides.ng">Contact Us</a>
+            <a href="#">Privacy Policy</a>
+            <a href="#">Terms of Service</a>
+          </div>
+        </div>
+        <div className="footer-bottom">
+          &copy; {new Date().getFullYear()} BizGuides. All rights reserved.
+        </div>
+      </footer>
+    </div>
+  )
+}
+
 export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <div className="app-wrapper">
-          <Header />
-          <div className="main-content">
-            <Routes>
-              <Route path="/" element={<HomePage />} />
-              <Route path="/guides" element={<GuidesPage />} />
-              <Route path="/guide/:guideId" element={<GuideDetailPage />} />
-              <Route path="/qa" element={<QAPage />} />
-              <Route path="/profile" element={<ProfilePage />} />
-              <Route path="/login" element={<LoginPage />} />
-              <Route path="/signup" element={<SignupPage />} />
-              <Route path="/admin" element={<AdminPage />} />
-            </Routes>
-          </div>
-          <footer className="site-footer">
-            <div className="footer-inner">
-              <div className="footer-brand">
-                <div className="footer-logo">BizGuides</div>
-                <p>Empowering Nigerian entrepreneurs with step-by-step business guides. Start small, win big.</p>
-              </div>
-              <div className="footer-col">
-                <h4>Pages</h4>
-                <a href="/">Home</a>
-                <a href="/guides">Guides</a>
-                <a href="/qa">Q&A</a>
-                <a href="/profile">Profile</a>
-              </div>
-              <div className="footer-col">
-                <h4>Support</h4>
-                <a href="mailto:hello@bizguides.ng">Contact Us</a>
-                <a href="#">Privacy Policy</a>
-                <a href="#">Terms of Service</a>
-              </div>
-            </div>
-            <div className="footer-bottom">
-              &copy; {new Date().getFullYear()} BizGuides. All rights reserved.
-            </div>
-          </footer>
-        </div>
+        <AppContent />
       </AuthProvider>
     </BrowserRouter>
   )

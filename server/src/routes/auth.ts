@@ -1,9 +1,14 @@
 import { Router, Request, Response } from 'express'
 import jwt from 'jsonwebtoken'
 import { User } from '../models/User'
+import { Guide } from '../models/Guide'
 
 const router = Router()
 const JWT_SECRET = process.env.JWT_SECRET || 'bizguides-jwt-secret-dev'
+
+function pickRandom<T>(arr: T[]): T {
+  return arr[Math.floor(Math.random() * arr.length)]
+}
 
 router.post('/signup', async (req: Request, res: Response) => {
   try {
@@ -28,7 +33,10 @@ router.post('/signup', async (req: Request, res: Response) => {
       JWT_SECRET,
       { expiresIn: '7d' },
     )
-    res.status(201).json({ token, user: { id: user._id, email: user.email, name: user.name, role: user.role } })
+    res.status(201).json({
+      token,
+      user: { id: user._id, email: user.email, name: user.name, role: user.role, hasSeenOnboarding: user.hasSeenOnboarding },
+    })
   } catch (err) {
     res.status(500).json({ error: 'Failed to sign up' })
   }
@@ -56,7 +64,10 @@ router.post('/login', async (req: Request, res: Response) => {
       JWT_SECRET,
       { expiresIn: '7d' },
     )
-    res.json({ token, user: { id: user._id, email: user.email, name: user.name, role: user.role } })
+    res.json({
+      token,
+      user: { id: user._id, email: user.email, name: user.name, role: user.role, hasSeenOnboarding: user.hasSeenOnboarding },
+    })
   } catch (err) {
     res.status(500).json({ error: 'Failed to log in' })
   }
@@ -71,9 +82,68 @@ router.get('/me', async (req: Request, res: Response) => {
     }
     const token = authHeader.slice(7)
     const decoded = jwt.verify(token, JWT_SECRET) as { userId: string; email: string; role: string; name: string }
-    res.json({ user: { id: decoded.userId, email: decoded.email, name: decoded.name, role: decoded.role } })
+    const user = await User.findById(decoded.userId)
+    res.json({
+      user: {
+        id: decoded.userId,
+        email: decoded.email,
+        name: decoded.name,
+        role: decoded.role,
+        hasSeenOnboarding: user ? user.hasSeenOnboarding : true,
+      },
+    })
   } catch (err) {
     res.status(401).json({ error: 'Invalid token' })
+  }
+})
+
+// POST /api/auth/onboard - complete onboarding, award free guide
+router.post('/onboard', async (req: Request, res: Response) => {
+  try {
+    const authHeader = req.headers.authorization
+    if (!authHeader?.startsWith('Bearer ')) {
+      res.status(401).json({ error: 'Not authenticated' })
+      return
+    }
+    const token = authHeader.slice(7)
+    const decoded = jwt.verify(token, JWT_SECRET) as { userId: string }
+    const { selectedIds } = req.body
+
+    const user = await User.findById(decoded.userId)
+    if (!user) {
+      res.status(404).json({ error: 'User not found' })
+      return
+    }
+
+    const ids = Array.isArray(selectedIds) ? selectedIds : []
+    user.selectedBusinesses = ids
+    user.hasSeenOnboarding = true
+    user.freeGuideAwarded = true
+
+    if (ids.length > 0) {
+      user.awardedGuide = pickRandom(ids)
+    } else {
+      const allGuides = await Guide.find().select('id name')
+      if (allGuides.length > 0) {
+        user.awardedGuide = pickRandom(allGuides.map(g => g.id))
+      }
+    }
+
+    await user.save()
+
+    let awardedGuideName = ''
+    if (user.awardedGuide) {
+      const guide = await Guide.findOne({ id: user.awardedGuide }).select('name')
+      if (guide) awardedGuideName = guide.name
+    }
+
+    res.json({
+      success: true,
+      awardedGuide: user.awardedGuide,
+      awardedGuideName,
+    })
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to complete onboarding' })
   }
 })
 
