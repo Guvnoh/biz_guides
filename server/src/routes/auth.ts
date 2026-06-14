@@ -1,0 +1,116 @@
+import { Router, Request, Response } from 'express'
+import jwt from 'jsonwebtoken'
+import { User } from '../models/User'
+
+const router = Router()
+const JWT_SECRET = process.env.JWT_SECRET || 'bizguides-jwt-secret-dev'
+
+router.post('/signup', async (req: Request, res: Response) => {
+  try {
+    const { email, password, name } = req.body
+    if (!email?.trim() || !password?.trim() || !name?.trim()) {
+      res.status(400).json({ error: 'Email, password, and name are required' })
+      return
+    }
+    if (password.length < 6) {
+      res.status(400).json({ error: 'Password must be at least 6 characters' })
+      return
+    }
+    const existing = await User.findOne({ email: email.toLowerCase().trim() })
+    if (existing) {
+      res.status(409).json({ error: 'Email already registered' })
+      return
+    }
+    const user = new User({ email: email.toLowerCase().trim(), password, name: name.trim() })
+    await user.save()
+    const token = jwt.sign(
+      { userId: user._id, email: user.email, role: user.role, name: user.name },
+      JWT_SECRET,
+      { expiresIn: '7d' },
+    )
+    res.status(201).json({ token, user: { id: user._id, email: user.email, name: user.name, role: user.role } })
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to sign up' })
+  }
+})
+
+router.post('/login', async (req: Request, res: Response) => {
+  try {
+    const { email, password } = req.body
+    if (!email?.trim() || !password?.trim()) {
+      res.status(400).json({ error: 'Email and password are required' })
+      return
+    }
+    const user = await User.findOne({ email: email.toLowerCase().trim() })
+    if (!user) {
+      res.status(401).json({ error: 'Invalid email or password' })
+      return
+    }
+    const isMatch = await user.comparePassword(password)
+    if (!isMatch) {
+      res.status(401).json({ error: 'Invalid email or password' })
+      return
+    }
+    const token = jwt.sign(
+      { userId: user._id, email: user.email, role: user.role, name: user.name },
+      JWT_SECRET,
+      { expiresIn: '7d' },
+    )
+    res.json({ token, user: { id: user._id, email: user.email, name: user.name, role: user.role } })
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to log in' })
+  }
+})
+
+router.get('/me', async (req: Request, res: Response) => {
+  try {
+    const authHeader = req.headers.authorization
+    if (!authHeader?.startsWith('Bearer ')) {
+      res.status(401).json({ error: 'Not authenticated' })
+      return
+    }
+    const token = authHeader.slice(7)
+    const decoded = jwt.verify(token, JWT_SECRET) as { userId: string; email: string; role: string; name: string }
+    res.json({ user: { id: decoded.userId, email: decoded.email, name: decoded.name, role: decoded.role } })
+  } catch (err) {
+    res.status(401).json({ error: 'Invalid token' })
+  }
+})
+
+router.post('/change-password', async (req: Request, res: Response) => {
+  try {
+    const authHeader = req.headers.authorization
+    if (!authHeader?.startsWith('Bearer ')) {
+      res.status(401).json({ error: 'Not authenticated' })
+      return
+    }
+    const token = authHeader.slice(7)
+    const decoded = jwt.verify(token, JWT_SECRET) as { userId: string }
+    const { currentPassword, newPassword } = req.body
+    if (!currentPassword?.trim() || !newPassword?.trim()) {
+      res.status(400).json({ error: 'Current password and new password are required' })
+      return
+    }
+    if (newPassword.length < 6) {
+      res.status(400).json({ error: 'New password must be at least 6 characters' })
+      return
+    }
+    const user = await User.findById(decoded.userId)
+    if (!user) {
+      res.status(404).json({ error: 'User not found' })
+      return
+    }
+    const isMatch = await user.comparePassword(currentPassword)
+    if (!isMatch) {
+      res.status(400).json({ error: 'Current password is incorrect' })
+      return
+    }
+    user.password = newPassword
+    await user.save()
+    res.json({ success: true })
+  } catch {
+    res.status(500).json({ error: 'Failed to change password' })
+  }
+})
+
+export default router
