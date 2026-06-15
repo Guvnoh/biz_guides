@@ -14,10 +14,11 @@ import { SettingsPage } from './pages/SettingsPage'
 import { LoginPage } from './pages/LoginPage'
 import { SignupPage } from './pages/SignupPage'
 import { AdminPage } from './pages/AdminPage'
+import { GuideEditPage } from './pages/GuideEditPage'
 
 function AppContent() {
   const { user, loading } = useAuth()
-  const showOnboarding = !loading && user && !user.hasSeenOnboarding
+  const showOnboarding = !loading && user && !user.hasSeenOnboarding && user.role !== 'admin'
 
   return (
     <div className="app-wrapper">
@@ -33,6 +34,7 @@ function AppContent() {
           <Route path="/login" element={<LoginPage />} />
           <Route path="/signup" element={<SignupPage />} />
           <Route path="/admin" element={<AdminPage />} />
+          <Route path="/admin/guide/:guideId" element={<GuideEditPage />} />
         </Routes>
       </div>
       <MobileTabBar />
@@ -68,7 +70,7 @@ function AppContent() {
 
 export default function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <ScrollToTop />
       <AuthProvider>
         <AppContent />

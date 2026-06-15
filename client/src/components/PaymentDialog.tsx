@@ -5,6 +5,7 @@ import { useAuth } from './AuthContext'
 interface PaymentDialogProps {
   guideName: string
   guideId: string
+  amount: number
   onClose: () => void
   onSuccess: () => void
 }
@@ -24,7 +25,7 @@ declare global {
   }
 }
 
-export function PaymentDialog({ guideName, guideId, onClose, onSuccess }: PaymentDialogProps) {
+export function PaymentDialog({ guideName, guideId, amount, onClose, onSuccess }: PaymentDialogProps) {
   const { user } = useAuth()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -66,7 +67,7 @@ export function PaymentDialog({ guideName, guideId, onClose, onSuccess }: Paymen
     const handler = window.PaystackPop.setup({
       key: publicKey,
       email: user.email,
-      amount: 100000,
+      amount,
       ref: reference,
       onClose: () => {
         setLoading(false)
@@ -98,7 +99,7 @@ export function PaymentDialog({ guideName, guideId, onClose, onSuccess }: Paymen
       <div className="dialog" onClick={(e) => e.stopPropagation()}>
         <h3>Unlock Full Guide</h3>
         <div className="dialog-sub">Pay securely with Paystack</div>
-        <div className="dialog-price">₦1,000</div>
+        <div className="dialog-price">₦{(amount / 100).toLocaleString()}</div>
 
         {error && <div className="dialog-error">{error}</div>}
 
@@ -118,7 +119,7 @@ export function PaymentDialog({ guideName, guideId, onClose, onSuccess }: Paymen
                 Verifying...
               </span>
             ) : (
-              <span>Pay ₦1,000</span>
+              <span>Pay ₦{(amount / 100).toLocaleString()}</span>
             )}
           </button>
         )}

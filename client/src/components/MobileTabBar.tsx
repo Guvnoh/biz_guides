@@ -2,9 +2,9 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from './AuthContext'
 
 const tabs = [
-  { path: '/', label: 'Home', icon: '\u{1F3E0}' },
-  { path: '/guides', label: 'Guides', icon: '\u{1F4D6}' },
-  { path: '/qa', label: 'Q&A', icon: '\u{1F4AC}' },
+  { path: '/', label: 'Home', icon: '🏠' },
+  { path: '/guides', label: 'Guides', icon: '📖' },
+  { path: '/qa', label: 'Q&A', icon: '💬' },
 ]
 
 export function MobileTabBar() {
@@ -31,7 +31,7 @@ export function MobileTabBar() {
         className={`mobile-tab-item${location.pathname === '/profile' || location.pathname === '/settings' ? ' active' : ''}`}
         onClick={() => navigate(user?.role === 'admin' ? '/settings' : '/profile')}
       >
-        <span className="tab-icon">{user ? '\u{1F464}' : '\u{1F511}'}</span>
+        <span className="tab-icon">{user ? '👤' : '🔑'}</span>
         <span>{user ? 'Profile' : 'Sign In'}</span>
       </button>
     </div>

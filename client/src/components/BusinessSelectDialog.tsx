@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { api } from '../api'
 import { BusinessGuide } from '../data/guides'
 import { useAuth } from './AuthContext'
+import { onImageError } from '../utils/images'
 
 interface BusinessSelectDialogProps {
   onComplete: () => void
@@ -81,14 +82,14 @@ export function BusinessSelectDialog({ onComplete }: BusinessSelectDialogProps) 
             <>
               <div className="awarded-badge">Congratulations!</div>
               <div className="awarded-image">
-                <img src={awardedGuide.imageUrl} alt={awardedGuide.name} />
+                <img src={awardedGuide.imageUrl} alt={awardedGuide.name} onError={onImageError} />
               </div>
               <h3>You've won a free guide!</h3>
               <div className="dialog-sub">
-                <strong>{awardedGuide.name}</strong> has been unlocked for you — completely free.
+                <strong>{awardedGuide.name}</strong> has been unlocked for you â€” completely free.
               </div>
               <div className="awarded-meta">
-                <span>{awardedGuide.freeContent.length + awardedGuide.fullContent.length} Sections</span>
+                <span>Step-by-step guide</span>
                 <span>{awardedGuide.minCapital}</span>
               </div>
               <button className="btn-auth" onClick={handleCheckItOut}>
@@ -132,10 +133,10 @@ export function BusinessSelectDialog({ onComplete }: BusinessSelectDialogProps) 
                 onClick={() => toggle(guide.id)}
               >
                 <div className="business-option-check">
-                  {selected && <span className="check-icon">{'\u2705'}</span>}
+                  {selected && <span className="check-icon">{'✅'}</span>}
                 </div>
-                <div className="business-option-icon" style={{ background: guide.color }}>
-                  <img src={guide.imageUrl} alt={guide.name} />
+                <div className="business-option-icon">
+                  <img src={guide.imageUrl} alt={guide.name} onError={onImageError} />
                 </div>
                 <div className="business-option-name">{guide.name}</div>
                 <div className="business-option-capital">{guide.minCapital}</div>
@@ -149,7 +150,7 @@ export function BusinessSelectDialog({ onComplete }: BusinessSelectDialogProps) 
             {submitting ? 'Awarding...' : selectedIds.size > 0 ? `Continue (${selectedIds.size})` : 'Continue'}
           </button>
           <button className="btn-skip" onClick={handleSkip} disabled={submitting}>
-            Skip — surprise me
+            Skip â€” surprise me
           </button>
         </div>
       </div>

@@ -1,10 +1,14 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../components/AuthContext'
 import { api } from '../api'
 import { PasswordInput } from '../components/PasswordInput'
+import { ConfirmDialog } from '../components/ConfirmDialog'
 
 export function SettingsPage() {
-  const { user } = useAuth()
+  const navigate = useNavigate()
+  const { user, logout } = useAuth()
+  const [showLogout, setShowLogout] = useState(false)
 
   const [currentPassword, setCurrentPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
@@ -46,7 +50,7 @@ export function SettingsPage() {
     <div className="page-container">
       <div className="profile-header-section">
         <div className="profile-avatar">
-          <span className="avatar-icon">{'\u2699\u{FE0F}'}</span>
+          <span className="avatar-icon">{'⚙️'}</span>
         </div>
         <div className="profile-name">Settings</div>
         <div className="profile-subtitle">
@@ -77,11 +81,34 @@ export function SettingsPage() {
               <div style={{ fontSize: 15, color: 'var(--dark-text)' }}>{user.phone}</div>
             </div>
           )}
-          <div>
+          <div style={{ marginBottom: 16 }}>
             <div style={{ fontSize: 12, color: 'var(--light-text)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 2 }}>Role</div>
             <div style={{ fontSize: 15, color: 'var(--dark-text)' }}>{user?.role === 'admin' ? 'Administrator' : 'User'}</div>
           </div>
+          <button
+            className="btn-settings-logout"
+            onClick={() => setShowLogout(true)}
+          >
+            <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18">
+              <path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z" />
+            </svg>
+            Log out
+          </button>
         </div>
+
+        {showLogout && (
+          <ConfirmDialog
+            title="Log out"
+            message="Are you sure you want to log out?"
+            confirmLabel="Log out"
+            onConfirm={() => {
+              logout()
+              navigate('/')
+              setShowLogout(false)
+            }}
+            onCancel={() => setShowLogout(false)}
+          />
+        )}
 
         <div className="password-section" style={{ maxWidth: 520 }}>
           <h3>Change Password</h3>

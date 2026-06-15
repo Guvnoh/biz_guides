@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { BusinessGuide } from '../data/guides'
 import { api } from '../api'
+import { onImageError } from '../utils/images'
 
 export function GuidesPage() {
   const navigate = useNavigate()
@@ -54,6 +55,7 @@ export function GuidesPage() {
                       src={guide.imageUrl}
                       alt={guide.name}
                       loading="lazy"
+                      onError={onImageError}
                     />
                     <div className="card-image-overlay" />
                     <div className="card-badge">{guide.minCapital}</div>
@@ -61,14 +63,14 @@ export function GuidesPage() {
                   <div className="card-body">
                     <h3>{guide.name}</h3>
                     <div className="card-desc">
-                      {guide.freeContent.length + guide.fullContent.length} sections
+                      Step-by-step guide to launch your {guide.name.toLowerCase()} business.
                     </div>
                   </div>
                   <div className="card-footer">
                     <span>
-                      {'\u{1F4D6}'} {guide.freeContent.length + guide.fullContent.length} sections
+                      {'📖'} Step-by-step guide
                     </span>
-                    <span className="card-arrow">{'\u27A1\u{FE0F}'}</span>
+                    <span className="card-arrow">{'➡️'}</span>
                   </div>
                 </div>
               ))}

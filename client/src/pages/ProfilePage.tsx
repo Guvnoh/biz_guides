@@ -20,7 +20,7 @@ export function ProfilePage() {
     <div className="page-container">
       <div className="profile-header-section">
         <div className="profile-avatar">
-          <span className="avatar-icon">{'\u{1F464}'}</span>
+          <span className="avatar-icon">{'👤'}</span>
         </div>
         <div className="profile-name">{user?.name || 'Your Business Journey'}</div>
         <div className="profile-subtitle">
@@ -32,12 +32,12 @@ export function ProfilePage() {
       <div className="profile-grid">
         <div className="profile-card">
           <h3>
-            <span className="section-icon">{'\u{1F4D6}'}</span>
+            <span className="section-icon">{'📖'}</span>
             Your Guides
           </h3>
           {guideItems.length === 0 ? (
             <div className="empty-state">
-              <span className="empty-icon">{'\u{1F4D6}'}</span>
+              <span className="empty-icon">{'📖'}</span>
               <p>No unlocked guides yet</p>
               <p style={{ fontSize: 12, marginTop: 4 }}>Unlock a guide to see it here</p>
               <button className="btn-auth" style={{ marginTop: 16 }} onClick={() => navigate('/guides')}>
@@ -47,7 +47,7 @@ export function ProfilePage() {
           ) : (
             guideItems.map((guide) => (
               <div key={guide.id} className="unlocked-item" style={{ cursor: 'pointer' }} onClick={() => navigate(`/guide/${guide.id}`)}>
-                <span className="check-icon">{'\u2705'}</span>
+                <span className="check-icon">{'✅'}</span>
                 <span>{guide.name}</span>
               </div>
             ))
@@ -56,11 +56,11 @@ export function ProfilePage() {
 
         <div className="profile-card">
           <h3>
-            <span className="section-icon">{'\u2B50'}</span>
+            <span className="section-icon">{'⭐'}</span>
             About BizGuides
           </h3>
           <p className="about-text">
-            BizGuides helps Nigerian entrepreneurs start and grow small businesses with easy-to-follow, step-by-step guides. From finding reliable suppliers to calculating profits and scaling up \u2014 we provide the roadmap so you can focus on execution.
+            BizGuides helps Nigerian entrepreneurs start and grow small businesses with easy-to-follow, step-by-step guides. From finding reliable suppliers to calculating profits and scaling up — we provide the roadmap so you can focus on execution.
           </p>
         </div>
       </div>

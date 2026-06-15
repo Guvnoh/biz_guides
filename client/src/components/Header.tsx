@@ -1,12 +1,10 @@
-import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from './AuthContext'
-import { ConfirmDialog } from './ConfirmDialog'
 
 const navIcons: Record<string, string> = {
-  '/': '\u{1F3E0}',
-  '/guides': '\u{1F4D6}',
-  '/qa': '\u{1F4AC}',
+  '/': '🏠',
+  '/guides': '📖',
+  '/qa': '💬',
 }
 
 const navItems = [
@@ -18,8 +16,7 @@ const navItems = [
 export function Header() {
   const location = useLocation()
   const navigate = useNavigate()
-  const { user, logout } = useAuth()
-  const [showLogout, setShowLogout] = useState(false)
+  const { user } = useAuth()
 
   return (
     <header className="site-header">
@@ -60,38 +57,19 @@ export function Header() {
           {user ? (
             <>
               <button onClick={() => navigate(user.role === 'admin' ? '/settings' : '/profile')}>
-                <span className="nav-icon">{user.role === 'admin' ? '\u2699\u{FE0F}' : '\u{1F464}'}</span>
+                <span className="nav-icon">{user.role === 'admin' ? '⚙️' : '👤'}</span>
                 <span>{user.role === 'admin' ? 'Settings' : user.name}</span>
-              </button>
-              <button onClick={() => setShowLogout(true)}>
-                <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18">
-                  <path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z" />
-                </svg>
-                <span>Logout</span>
               </button>
             </>
           ) : (
             <button className={`btn-signin${location.pathname === '/login' ? ' active' : ''}`} onClick={() => navigate('/login')}>
-              <span className="nav-icon">{'\u{1F464}'}</span>
+              <span className="nav-icon">{'👤'}</span>
               <span>Sign In</span>
             </button>
           )}
         </nav>
       </div>
 
-      {showLogout && (
-        <ConfirmDialog
-          title="Log out"
-          message="Are you sure you want to log out?"
-          confirmLabel="Log out"
-          onConfirm={() => {
-            logout()
-            navigate('/')
-            setShowLogout(false)
-          }}
-          onCancel={() => setShowLogout(false)}
-        />
-      )}
     </header>
   )
 }

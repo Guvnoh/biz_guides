@@ -30,7 +30,7 @@ export function ToastContainer() {
     <div className="toast-container">
       {toasts.map(t => (
         <div key={t.id} className={`toast toast-${t.type}`}>
-          {t.type === 'success' ? '\u2705' : t.type === 'error' ? '\u274C' : '\u2139\u{FE0F}'} {t.message}
+          {t.type === 'success' ? '✅' : t.type === 'error' ? '❌' : 'ℹ️'} {t.message}
         </div>
       ))}
     </div>

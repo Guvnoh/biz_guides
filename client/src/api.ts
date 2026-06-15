@@ -33,6 +33,7 @@ export const api = {
   // Guides
   getGuides: () => fetchJSON<BusinessGuide[]>('/guides'),
   getGuide: (id: string) => fetchJSON<BusinessGuide>(`/guides/${id}`),
+  getGuideAdmin: (id: string) => fetchJSON<BusinessGuide>(`/guides/admin/${id}`),
   unlockGuide: (id: string, reference: string) =>
     fetchJSON<{ success: boolean; unlockedGuides: string[] }>(`/guides/${id}/unlock`, {
       method: 'POST',

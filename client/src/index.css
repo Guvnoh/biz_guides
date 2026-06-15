@@ -72,7 +72,8 @@ input, textarea {
   max-width: 1200px;
   margin: 0 auto;
   padding: 0 24px;
-  animation: page-fade-in 0.25s ease;
+  opacity: 0;
+  animation: page-fade-in 0.3s ease forwards;
 }
 
 /* ============ HEADER ============ */
@@ -615,8 +616,10 @@ input, textarea {
 .detail-hero {
   position: relative;
   height: 340px;
+  background-image: var(--guide-image);
   background-size: cover;
   background-position: center;
+  background-color: #2a2a2a;
   display: flex;
   align-items: flex-end;
   overflow: hidden;
@@ -818,6 +821,55 @@ input, textarea {
   object-fit: cover;
   border-radius: 10px;
   margin-top: 12px;
+}
+
+.content-image {
+  width: 100%;
+  max-height: 400px;
+  object-fit: cover;
+  border-radius: 12px;
+  margin: 24px 0;
+}
+
+.content-text {
+  font-size: 16px;
+  line-height: 1.8;
+  color: var(--text-secondary);
+  margin-bottom: 16px;
+}
+
+.content-video {
+  position: relative;
+  width: 100%;
+  padding-bottom: 56.25%;
+  margin: 24px 0;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #000;
+}
+
+.content-video iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+
+.video-preview {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #000;
+  margin-top: 8px;
+}
+
+.video-preview iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
 }
 
 .video-container .play-btn .play-triangle {
@@ -1881,6 +1933,27 @@ input, textarea {
   cursor: not-allowed;
 }
 
+.btn-settings-logout {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-radius: 8px;
+  background: transparent;
+  border: 1px solid var(--border);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-settings-logout:hover {
+  background: #fde8e8;
+  border-color: #e53935;
+  color: #e53935;
+}
+
 /* ============ ADMIN PAGE ============ */
 .admin-page {
   padding: 32px 0 64px;
@@ -2131,6 +2204,116 @@ input, textarea {
   background: #F5F5F5;
 }
 
+.content-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.content-editor-row {
+  display: grid;
+  grid-template-columns: 100px 1fr auto;
+  gap: 8px;
+  align-items: start;
+}
+
+.content-editor-row select {
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  font-size: 13px;
+  background: #fff;
+}
+
+.content-editor-row textarea {
+  min-height: 80px;
+  padding: 8px 10px;
+  font-size: 13px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  width: 100%;
+  resize: vertical;
+  font-family: inherit;
+}
+
+.content-image-input {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.content-image-input input {
+  padding: 8px 10px;
+  font-size: 13px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  width: 100%;
+}
+
+.content-image-input img {
+  width: 100%;
+  height: 140px;
+  object-fit: cover;
+  border-radius: 8px;
+  background: #F5F5F5;
+}
+
+.content-image-input .video-preview {
+  width: 100%;
+  height: 140px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #000;
+}
+
+.content-image-input .video-preview iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+
+.btn-remove-block {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  color: var(--text-muted);
+  transition: all 0.2s;
+  flex-shrink: 0;
+  margin-top: 4px;
+}
+
+.btn-remove-block:hover {
+  background: #FFEBEE;
+  color: #C62828;
+}
+
+.content-editor-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn-add-block {
+  padding: 8px 16px;
+  border-radius: 6px;
+  background: #F5F5F5;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s;
+}
+
+.btn-add-block:hover {
+  background: var(--border);
+}
+
 .color-input-wrapper {
   display: flex;
   align-items: center;
@@ -2228,8 +2411,8 @@ input, textarea {
 }
 
 .business-option.selected {
-  border-color: var(--green);
-  background: #F0FFF4;
+  border-color: var(--gold);
+  background: var(--gold-light);
 }
 
 .business-option-check {
@@ -2463,6 +2646,13 @@ input, textarea {
 .skeleton-line-short {
   height: 14px;
   width: 50%;
+}
+
+.loading-text {
+  text-align: center;
+  padding: 48px 0;
+  color: var(--text-muted);
+  font-size: 15px;
 }
 
 /* ============ ICON UTILITIES ============ */

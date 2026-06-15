@@ -22,7 +22,7 @@ export function PasswordInput({ label, id, ...props }: PasswordInputProps) {
           onClick={() => setVisible((v) => !v)}
           aria-label={visible ? 'Hide password' : 'Show password'}
         >
-          {visible ? '\u{1F441}\u200D\u{1F5E8}' : '\u{1F441}'}
+          {visible ? '👁‍🗨' : '👁'}
         </button>
       </div>
     </div>

@@ -1,5 +1,5 @@
 export interface ContentBlock {
-  type: 'text' | 'image'
+  type: 'text' | 'image' | 'video'
   value: string
 }
 
@@ -12,6 +12,7 @@ export interface BusinessGuide {
   fullContent: ContentBlock[]
   color: string
   videoUrl: string
+  price: number
   isUnlocked?: boolean
 }
 
@@ -48,6 +49,7 @@ export const guides: BusinessGuide[] = [
       { type: 'text', value: 'Sample Agreement Template with Retailers — Use our professionally drafted agreement template when supplying retailers. This agreement protects both parties and ensures timely payments. It has been reviewed by a business lawyer familiar with Nigerian commercial law.' },
     ],
     videoUrl: "fQTDw8UpQq4",
+    price: 100000,
   },
   {
     id: "frozen",
@@ -74,6 +76,7 @@ export const guides: BusinessGuide[] = [
       { type: 'text', value: 'Customer Retention Strategies — Learn proven strategies for building a loyal customer base, including loyalty programs, referral incentives, and quality assurance practices that keep customers coming back.' },
     ],
     videoUrl: "__JpThrHAug",
+    price: 150000,
   },
   {
     id: "pos",
@@ -100,6 +103,7 @@ export const guides: BusinessGuide[] = [
       { type: 'text', value: 'Daily Record-Keeping Template — Download our professionally designed Excel template for tracking daily transactions, expenses, and profits. Proper record-keeping helps you identify trends and make informed business decisions.' },
     ],
     videoUrl: "V2pl6gKnxbc",
+    price: 80000,
   },
   {
     id: "purewater",
@@ -126,6 +130,7 @@ export const guides: BusinessGuide[] = [
       { type: 'text', value: 'Pure Water Business Calculator — An interactive Excel calculator that helps you compute your production costs, break-even point, and projected profits based on your specific inputs.' },
     ],
     videoUrl: "EYN-JG0uAKE",
+    price: 60000,
   },
   {
     id: "phone",
@@ -152,6 +157,7 @@ export const guides: BusinessGuide[] = [
       { type: 'text', value: 'Refund & Exchange Policy Template — A professionally written refund and exchange policy that protects your business while maintaining customer satisfaction. Includes Nigerian consumer law compliance notes.' },
     ],
     videoUrl: "jqZNBvV883E",
+    price: 100000,
   },
   {
     id: "importation",
@@ -178,6 +184,7 @@ export const guides: BusinessGuide[] = [
       { type: 'text', value: 'Import Duty Calculator — Use our interactive calculator to estimate your total import duties for different product categories. Accurate duty estimation is crucial for proper pricing and profit planning.' },
     ],
     videoUrl: "dPadDuiBwss",
+    price: 200000,
   },
 ]
 

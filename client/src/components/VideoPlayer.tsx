@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { onImageError } from '../utils/images'
 
 interface VideoPlayerProps {
   videoUrl: string
@@ -29,6 +30,7 @@ export function VideoPlayer({ videoUrl }: VideoPlayerProps) {
         src={`https://img.youtube.com/vi/${videoUrl}/hqdefault.jpg`}
         alt="Video thumbnail"
         loading="lazy"
+        onError={onImageError}
       />
       <div className="play-overlay">
         <div className="play-btn">

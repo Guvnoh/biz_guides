@@ -5,6 +5,7 @@ import { api } from '../api'
 import { useAuth } from '../components/AuthContext'
 import { VideoPlayer } from '../components/VideoPlayer'
 import { PaymentDialog } from '../components/PaymentDialog'
+import { onImageError } from '../utils/images'
 
 function renderContent(blocks: ContentBlock[]) {
   return blocks.map((block, i) => {
@@ -16,7 +17,20 @@ function renderContent(blocks: ContentBlock[]) {
           src={block.value}
           alt=""
           loading="lazy"
+          onError={onImageError}
         />
+      )
+    }
+    if (block.type === 'video') {
+      return (
+        <div key={i} className="content-video">
+          <iframe
+            src={`https://www.youtube.com/embed/${block.value}`}
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowFullScreen
+            title="Video content"
+          />
+        </div>
       )
     }
     return <p key={i} className="content-text">{block.value}</p>
@@ -44,35 +58,22 @@ export function GuideDetailPage() {
   useEffect(() => {
     if (!guideId) return
     setLoading(true)
-    api.getGuide(guideId)
-      .then(setGuide)
+    localStorage.setItem('lastViewedGuide', guideId)
+    const stored = JSON.parse(localStorage.getItem('unlockedGuides') || '[]')
+    const fetchGuide = isAdmin ? api.getGuideAdmin(guideId) : api.getGuide(guideId)
+    fetchGuide
+      .then((g) => {
+        setGuide(g)
+        const fromUser = user?.unlockedGuides || []
+        const allUnlocked = [...new Set([...stored, ...fromUser])]
+        if (allUnlocked.length > stored.length) {
+          localStorage.setItem('unlockedGuides', JSON.stringify(allUnlocked))
+        }
+        setUnlocked(g.isUnlocked || isAdmin || allUnlocked.includes(guideId))
+      })
       .catch(() => setGuide(null))
       .finally(() => setLoading(false))
-  }, [guideId])
-
-  useEffect(() => {
-    if (guideId) {
-      localStorage.setItem('lastViewedGuide', guideId)
-
-      if (guide?.isUnlocked) {
-        setUnlocked(true)
-        return
-      }
-
-      if (isAdmin) {
-        setUnlocked(true)
-        return
-      }
-
-      const stored = JSON.parse(localStorage.getItem('unlockedGuides') || '[]')
-      const fromUser = user?.unlockedGuides || []
-      const allUnlocked = [...new Set([...stored, ...fromUser])]
-      if (allUnlocked.length > stored.length) {
-        localStorage.setItem('unlockedGuides', JSON.stringify(allUnlocked))
-      }
-      setUnlocked(allUnlocked.includes(guideId))
-    }
-  }, [guideId, isAdmin, user?.unlockedGuides, guide?.isUnlocked])
+  }, [guideId, isAdmin, user?.unlockedGuides])
 
   const handleSubmitQuestion = async () => {
     if (!qaText.trim()) return
@@ -108,7 +109,7 @@ export function GuideDetailPage() {
     return (
       <div className="page-container" style={{ padding: '40px 24px' }}>
         <button className="back-link" onClick={() => navigate(-1)}>
-          <span className="back-arrow">{'\u2190'}</span>
+          <span className="back-arrow">{'←'}</span>
           Back
         </button>
         <h1 style={{ marginTop: 16 }}>Guide not found</h1>
@@ -118,21 +119,12 @@ export function GuideDetailPage() {
 
   return (
     <>
-      <div className="detail-hero" style={{ '--guide-image': `url(${guide.imageUrl})` } as React.CSSProperties}>
-        <div className="detail-hero-overlay" />
-        <div className="detail-hero-content page-container">
-          <button className="back-link-white" onClick={() => navigate(-1)}>
-            ← Back to guides
-          </button>
-          <h1>{guide.name}</h1>
-          <div className="detail-meta-row">
-            <span className="detail-meta-pill">Start from {guide.minCapital}</span>
-            <span className="detail-meta-pill">{guide.freeContent.length + guide.fullContent.length} sections</span>
-          </div>
-        </div>
-      </div>
-
-      <div className="page-container">
+      <div className="page-container" style={{ paddingTop: 40 }}>
+        <button className="back-link" onClick={() => navigate(-1)}>
+          <span className="back-arrow">{'←'}</span>
+          Back to guides
+        </button>
+        <h1 style={{ marginTop: 16, marginBottom: 24 }}>{guide.name}</h1>
         <div className="video-section">
           <VideoPlayer videoUrl={guide.videoUrl} />
         </div>
@@ -145,7 +137,7 @@ export function GuideDetailPage() {
                 {renderContent(guide.freeContent)}
               </div>
 
-              {unlocked && guide.fullContent.length > 0 && (
+              {unlocked && (guide.fullContent?.length ?? 0) > 0 && (
                 <>
                   <div className="full-content-divider">
                     <span>Full Guide</span>
@@ -161,7 +153,7 @@ export function GuideDetailPage() {
               <div className="interaction-grid">
                 <div className="interaction-card">
                   <h4>
-                    <span className="section-icon">{'\u{1F4AC}'}</span>
+                    <span className="section-icon">{'💬'}</span>
                     Ask a Question
                   </h4>
                   <textarea
@@ -186,7 +178,7 @@ export function GuideDetailPage() {
 
                 <div className="interaction-card">
                   <h4>
-                    <span className="section-icon">{'\u2B50'}</span>
+                    <span className="section-icon">{'⭐'}</span>
                     Rate this guide
                   </h4>
                   <div className="stars">
@@ -197,7 +189,7 @@ export function GuideDetailPage() {
                         onClick={() => setRating(i)}
                         disabled={submittedRating > 0}
                       >
-                        {i <= rating ? '\u2605' : '\u2606'}
+                        {i <= rating ? '★' : '☆'}
                       </button>
                     ))}
                   </div>
@@ -220,53 +212,57 @@ export function GuideDetailPage() {
             </div>
           </div>
 
-          <div className="content-sidebar">
-            <div className="sidebar-card">
-              <img
-                className="sidebar-image"
-                src={guide.imageUrl}
-                alt={guide.name}
-                loading="lazy"
-              />
-              <div className="sidebar-card-body">
-                <h3>{unlocked ? 'Full Guide: Unlocked' : 'Unlock Full Guide'}</h3>
-                {unlocked ? (
-                  <div className="unlocked-content">
-                    <h4>
-                      <span className="section-icon">{'\u2705'}</span>
-                      {isAdmin ? 'Admin \u2014 full access' : 'You have full access'}
-                    </h4>
-                    <p>The complete guide with {guide.fullContent.length} sections has been unlocked.</p>
-                  </div>
-                ) : (
-                  <>
-                    <p>
-                      Get the complete guide with detailed information, insider tips, and resources to launch your {guide.name.toLowerCase()} business the right way.
-                    </p>
-                    <div className="price">
-                      \u20A61,000 <span className="price-sub">one-time payment</span>
+          {!isAdmin && (
+            <div className="content-sidebar">
+              <div className="sidebar-card">
+                <img
+                  className="sidebar-image"
+                  src={guide.imageUrl}
+                  alt={guide.name}
+                  loading="lazy"
+                  onError={onImageError}
+                />
+                <div className="sidebar-card-body">
+                  <h3>{unlocked ? 'Full Guide: Unlocked' : 'Unlock Full Guide'}</h3>
+                  {unlocked ? (
+                    <div className="unlocked-content">
+                      <h4>
+                        <span className="section-icon">{'✅'}</span>
+                        You have full access
+                      </h4>
+                      <p>The complete guide with tips, resources, and insider knowledge has been unlocked.</p>
                     </div>
-                    {user ? (
-                      <button className="btn-unlock" onClick={() => setShowPayment(true)}>
-                        <span className="btn-icon-img">{'\u{1F4B3}'}</span>
-                        Pay with Paystack
-                      </button>
-                    ) : (
-                      <button className="btn-unlock" onClick={() => navigate('/login')}>
-                        Sign in to unlock
-                      </button>
-                    )}
-                  </>
-                )}
+                  ) : (
+                    <>
+                      <p>
+                        Get the complete guide with detailed information, insider tips, and resources to launch your {guide.name.toLowerCase()} business the right way.
+                      </p>
+                      <div className="price">
+                         ₦{(guide.price / 100).toLocaleString()} <span className="price-sub">one-time payment</span>
+                      </div>
+                      {user ? (
+                        <button className="btn-unlock" onClick={() => setShowPayment(true)}>
+                          <span className="btn-icon-img">{'💳'}</span>
+                          Pay with Paystack
+                        </button>
+                      ) : (
+                        <button className="btn-unlock" onClick={() => navigate('/login')}>
+                          Sign in to unlock
+                        </button>
+                      )}
+                    </>
+                  )}
+                </div>
               </div>
             </div>
-          </div>
+          )}
         </div>
 
         {showPayment && (
           <PaymentDialog
             guideName={guide.name}
             guideId={guide.id}
+            amount={guide.price}
             onClose={() => setShowPayment(false)}
             onSuccess={() => {
               setShowPayment(false)

@@ -49,6 +49,21 @@ router.get('/', async (_req: Request, res: Response) => {
   }
 })
 
+router.get('/admin/:id', requireAdmin, async (req: Request, res: Response) => {
+  try {
+    const guide = await Guide.findOne({ id: req.params.id })
+    if (!guide) {
+      res.status(404).json({ error: 'Guide not found' })
+      return
+    }
+    const result = guide.toObject()
+    ;(result as any).isUnlocked = true
+    res.json(result)
+  } catch {
+    res.status(500).json({ error: 'Failed to fetch guide' })
+  }
+})
+
 router.get('/:id', async (req: Request, res: Response) => {
   try {
     const guide = await Guide.findOne({ id: req.params.id })
@@ -59,14 +74,20 @@ router.get('/:id', async (req: Request, res: Response) => {
 
     const JWT_SECRET = process.env.JWT_SECRET || 'bizguides-jwt-secret-dev'
     let isUnlocked = false
+    let isAdmin = false
     const authHeader = req.headers.authorization
     if (authHeader?.startsWith('Bearer ')) {
       try {
         const token = authHeader.slice(7)
         const decoded = jwt.verify(token, JWT_SECRET) as AuthPayload
         const user = await User.findById(decoded.userId)
-        if (user && user.unlockedGuides.includes(guide.id)) {
-          isUnlocked = true
+        if (user) {
+          if (user.unlockedGuides.includes(guide.id)) {
+            isUnlocked = true
+          }
+          if (user.role === 'admin') {
+            isAdmin = true
+          }
         }
       } catch {
         // token invalid — treat as unauthenticated
@@ -74,8 +95,8 @@ router.get('/:id', async (req: Request, res: Response) => {
     }
 
     const result = guide.toObject()
-    ;(result as any).isUnlocked = isUnlocked
-    if (!isUnlocked) {
+    ;(result as any).isUnlocked = isUnlocked || isAdmin
+    if (!isUnlocked && !isAdmin) {
       delete (result as any).fullContent
     }
     res.json(result)
@@ -86,7 +107,7 @@ router.get('/:id', async (req: Request, res: Response) => {
 
 router.post('/', requireAdmin, async (req: Request, res: Response) => {
   try {
-    const { id, name, minCapital, freeContent, fullContent, color, videoUrl, imageUrl } = req.body
+    const { id, name, minCapital, freeContent, fullContent, color, videoUrl, imageUrl, price } = req.body
     if (!id?.trim() || !name?.trim()) {
       res.status(400).json({ error: 'id and name are required' })
       return
@@ -96,7 +117,7 @@ router.post('/', requireAdmin, async (req: Request, res: Response) => {
       res.status(409).json({ error: 'A guide with this ID already exists' })
       return
     }
-    const guide = new Guide({ id: id.trim(), name, minCapital, freeContent, fullContent, color, videoUrl, imageUrl })
+    const guide = new Guide({ id: id.trim(), name, minCapital, freeContent, fullContent, color, videoUrl, imageUrl, price })
     await guide.save()
     res.status(201).json(guide)
   } catch {
@@ -111,7 +132,7 @@ router.put('/:id', requireAdmin, async (req: Request, res: Response) => {
       res.status(404).json({ error: 'Guide not found' })
       return
     }
-    const allowed = ['name', 'minCapital', 'freeContent', 'fullContent', 'color', 'videoUrl', 'imageUrl']
+    const allowed = ['name', 'minCapital', 'freeContent', 'fullContent', 'color', 'videoUrl', 'imageUrl', 'price']
     for (const key of allowed) {
       if (req.body[key] !== undefined) {
         (guide as any)[key] = req.body[key]
@@ -158,7 +179,7 @@ router.post('/:id/unlock', requireAuth, async (req: Request, res: Response) => {
       return
     }
 
-    const expectedAmount = 100000
+    const expectedAmount = guide.price
     if (verification.amount !== expectedAmount) {
       res.status(400).json({ error: 'Invalid payment amount' })
       return

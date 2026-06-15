@@ -76,7 +76,7 @@ export function QAPage() {
           <p>Get answers from real business owners and our community.</p>
         </div>
         <button className="btn-ask" onClick={() => setShowDialog(true)}>
-          <span className="btn-icon-img">{'\u2795'}</span>
+          <span className="btn-icon-img">{'➕'}</span>
           Ask Question
         </button>
       </div>
@@ -95,7 +95,7 @@ export function QAPage() {
             <div key={item.qaId} className="qa-card">
               <div className="qa-user">
                 <div className="avatar">
-                  <span className="avatar-icon">{'\u{1F464}'}</span>
+                  <span className="avatar-icon">{'👤'}</span>
                 </div>
                 <span className="user-name">{item.userName}</span>
               </div>
@@ -129,7 +129,7 @@ export function QAPage() {
                 </div>
               ) : (
                 <button className="btn-reply" onClick={() => setShowReplyFor(item.qaId)}>
-                  <span className="btn-icon-img">{'\u21A9\u{FE0F}'}</span>
+                  <span className="btn-icon-img">{'↩️'}</span>
                   Reply
                 </button>
               )}
