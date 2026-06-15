@@ -32,38 +32,47 @@ export function LoginPage() {
 
   return (
     <div className="auth-page">
-      <div className="auth-card">
-        <h1>Welcome back</h1>
-        <div className="auth-sub">Sign in to your BizGuides account</div>
+      <div className="auth-visual">
+        <div className="auth-visual-overlay" />
+        <div className="auth-visual-content">
+          <div className="auth-visual-logo">BizGuides</div>
+          <p>&ldquo;The right guide can save you months of trial and error.&rdquo;</p>
+        </div>
+      </div>
+      <div className="auth-form-side">
+        <div className="auth-card">
+          <h1>Welcome back</h1>
+          <div className="auth-sub">Sign in to your BizGuides account</div>
 
-        {error && <div className="auth-error">{error}</div>}
+          {error && <div className="auth-error">{error}</div>}
 
-        <form onSubmit={handleSubmit}>
-          <div className="form-group">
-            <label>Email or Phone</label>
-            <input
-              type="text"
-              inputMode="email"
-              placeholder="you@example.com or phone number"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
+          <form onSubmit={handleSubmit}>
+            <div className="form-group">
+              <label>Email or Phone</label>
+              <input
+                type="text"
+                inputMode="email"
+                placeholder="you@example.com or phone number"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+              />
+            </div>
+            <PasswordInput
+              label="Password"
+              placeholder="Enter your password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
               required
             />
-          </div>
-          <PasswordInput
-            label="Password"
-            placeholder="Enter your password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
-          <button className="btn-auth" type="submit" disabled={loading}>
-            {loading ? 'Signing in...' : 'Sign In'}
-          </button>
-        </form>
+            <button className="btn-auth" type="submit" disabled={loading}>
+              {loading ? 'Signing in...' : 'Sign In'}
+            </button>
+          </form>
 
-        <div className="auth-footer">
-          Don&apos;t have an account? <Link to="/signup">Create one</Link>
+          <div className="auth-footer">
+            Don&apos;t have an account? <Link to="/signup">Create one</Link>
+          </div>
         </div>
       </div>
     </div>

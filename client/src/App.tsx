@@ -3,6 +3,8 @@ import { AuthProvider, useAuth } from './components/AuthContext'
 import { Header } from './components/Header'
 import { ScrollToTop } from './components/ScrollToTop'
 import { BusinessSelectDialog } from './components/BusinessSelectDialog'
+import { ToastContainer } from './components/Toast'
+import { MobileTabBar } from './components/MobileTabBar'
 import { HomePage } from './pages/HomePage'
 import { GuidesPage } from './pages/GuidesPage'
 import { GuideDetailPage } from './pages/GuideDetailPage'
@@ -33,7 +35,9 @@ function AppContent() {
           <Route path="/admin" element={<AdminPage />} />
         </Routes>
       </div>
+      <MobileTabBar />
       {showOnboarding && <BusinessSelectDialog onComplete={() => {}} />}
+      <ToastContainer />
       <footer className="site-footer">
         <div className="footer-inner">
           <div className="footer-brand">

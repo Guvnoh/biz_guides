@@ -1,5 +1,6 @@
 import { Router, Request, Response } from 'express'
 import { QaItem } from '../models/QaItem'
+import { requireAdmin } from '../middleware'
 
 const router = Router()
 
@@ -49,6 +50,40 @@ router.post('/:id/reply', async (req: Request, res: Response) => {
     res.json({ success: true })
   } catch (err) {
     res.status(500).json({ error: 'Failed to submit reply' })
+  }
+})
+
+router.delete('/:qaId', requireAdmin, async (req: Request, res: Response) => {
+  try {
+    const item = await QaItem.findOne({ qaId: req.params.qaId })
+    if (!item) {
+      res.status(404).json({ error: 'Question not found' })
+      return
+    }
+    await QaItem.deleteOne({ qaId: req.params.qaId })
+    res.json({ success: true })
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to delete question' })
+  }
+})
+
+router.delete('/:qaId/reply/:index', requireAdmin, async (req: Request, res: Response) => {
+  try {
+    const item = await QaItem.findOne({ qaId: req.params.qaId })
+    if (!item) {
+      res.status(404).json({ error: 'Question not found' })
+      return
+    }
+    const index = parseInt(req.params.index, 10)
+    if (isNaN(index) || index < 0 || index >= item.replies.length) {
+      res.status(400).json({ error: 'Invalid reply index' })
+      return
+    }
+    item.replies.splice(index, 1)
+    await item.save()
+    res.json({ success: true })
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to delete reply' })
   }
 })
 

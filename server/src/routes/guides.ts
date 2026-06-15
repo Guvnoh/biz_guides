@@ -1,8 +1,9 @@
 import { Router, Request, Response } from 'express'
 import https from 'https'
+import jwt from 'jsonwebtoken'
 import { Guide } from '../models/Guide'
 import { User } from '../models/User'
-import { requireAuth, requireAdmin } from '../middleware'
+import { requireAuth, requireAdmin, AuthPayload } from '../middleware'
 
 const router = Router()
 
@@ -41,7 +42,7 @@ function verifyPaystackTransaction(reference: string): Promise<{ status: boolean
 
 router.get('/', async (_req: Request, res: Response) => {
   try {
-    const guides = await Guide.find().select('-ratings')
+    const guides = await Guide.find().select('-fullContent')
     res.json(guides)
   } catch {
     res.status(500).json({ error: 'Failed to fetch guides' })
@@ -55,7 +56,29 @@ router.get('/:id', async (req: Request, res: Response) => {
       res.status(404).json({ error: 'Guide not found' })
       return
     }
-    res.json(guide)
+
+    const JWT_SECRET = process.env.JWT_SECRET || 'bizguides-jwt-secret-dev'
+    let isUnlocked = false
+    const authHeader = req.headers.authorization
+    if (authHeader?.startsWith('Bearer ')) {
+      try {
+        const token = authHeader.slice(7)
+        const decoded = jwt.verify(token, JWT_SECRET) as AuthPayload
+        const user = await User.findById(decoded.userId)
+        if (user && user.unlockedGuides.includes(guide.id)) {
+          isUnlocked = true
+        }
+      } catch {
+        // token invalid — treat as unauthenticated
+      }
+    }
+
+    const result = guide.toObject()
+    ;(result as any).isUnlocked = isUnlocked
+    if (!isUnlocked) {
+      delete (result as any).fullContent
+    }
+    res.json(result)
   } catch {
     res.status(500).json({ error: 'Failed to fetch guide' })
   }

@@ -12,10 +12,11 @@ export interface BusinessGuide {
   fullContent: ContentBlock[]
   color: string
   videoUrl: string
+  isUnlocked?: boolean
 }
 
 export interface QaItem {
-  id: string
+  qaId: string
   userName: string
   question: string
   replies: string[]
@@ -182,7 +183,7 @@ export const guides: BusinessGuide[] = [
 
 export const qaItems: QaItem[] = [
   {
-    id: "q1",
+    qaId: "q1",
     userName: "Chioma O.",
     question: "Where do I buy Indomie wholesale in Lagos? I need a reliable distributor near Ikeja.",
     replies: [
@@ -191,7 +192,7 @@ export const qaItems: QaItem[] = [
     ],
   },
   {
-    id: "q2",
+    qaId: "q2",
     userName: "Emeka O.",
     question: "Is POS business still profitable in 2025 with so many agents around?",
     replies: [
@@ -200,7 +201,7 @@ export const qaItems: QaItem[] = [
     ],
   },
   {
-    id: "q3",
+    qaId: "q3",
     userName: "Blessing A.",
     question: "How do I get NAFDAC number for pure water business? How long does it take?",
     replies: [
@@ -209,7 +210,7 @@ export const qaItems: QaItem[] = [
     ],
   },
   {
-    id: "q4",
+    qaId: "q4",
     userName: "Segun T.",
     question: "Best phone accessories to start with as a beginner with ₦50k capital?",
     replies: [

@@ -1,28 +1,58 @@
+import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { guides, getGuideById } from '../data/guides'
+import { BusinessGuide } from '../data/guides'
+import { api } from '../api'
 import { useAuth } from '../components/AuthContext'
 
 export function HomePage() {
   const navigate = useNavigate()
   const { user } = useAuth()
+  const [guides, setGuides] = useState<BusinessGuide[]>([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    api.getGuides().then(setGuides).catch(console.error).finally(() => setLoading(false))
+  }, [])
+
   const lastViewedId = localStorage.getItem('lastViewedGuide')
-  const lastGuide = lastViewedId ? getGuideById(lastViewedId) : null
+  const lastGuide = lastViewedId ? guides.find(g => g.id === lastViewedId) : null
 
   return (
     <>
       <section className="hero">
+        <div className="hero-bg-image" />
+        <div className="hero-overlay" />
         <div className="hero-content">
-          <h1>Start Small.<br />Win Big.</h1>
-          <p>Step-by-step business guides for Nigerian entrepreneurs. From finding suppliers to making your first profit — we show you the way.</p>
-          <button className="hero-cta" onClick={() => navigate('/guides')}>
-            <span className="btn-icon-img">{'\u{1F4D6}'}</span>
-            Explore Guides
-          </button>
+          <div className="hero-eyebrow">{'\u{1F1F3}\u{1F1EC}'} Nigeria's #1 Business Guide Platform</div>
+          <h1>Start Small.<br /><span className="hero-accent">Win Big.</span></h1>
+          <p>Step-by-step business guides for Nigerian entrepreneurs. From finding suppliers to making your first sale — we show you the exact way.</p>
+          <div className="hero-actions">
+            <button className="hero-cta-primary" onClick={() => navigate('/guides')}>
+              Explore Guides
+            </button>
+            <button className="hero-cta-secondary" onClick={() => navigate('/qa')}>
+              Ask a Question
+            </button>
+          </div>
+          <div className="hero-stats">
+            <div className="hero-stat"><span>6</span> Business Guides</div>
+            <div className="hero-stat-divider" />
+            <div className="hero-stat"><span>{'\u20A6'}1,000</span> Per Guide</div>
+            <div className="hero-stat-divider" />
+            <div className="hero-stat"><span>100%</span> Actionable</div>
+          </div>
         </div>
       </section>
 
+      <div className="feature-strip">
+        <div className="feature-item">{'\u{1F4CB}'} Step-by-step playbooks</div>
+        <div className="feature-item">{'\u{1F4DE}'} Verified supplier contacts</div>
+        <div className="feature-item">{'\u{1F4B3}'} Pay once keep forever</div>
+        <div className="feature-item">{'\u2753'} Community Q&A</div>
+      </div>
+
       <div className="page-container">
-        {lastGuide && (
+        {lastGuide && !loading && (
           <div style={{ marginTop: -24, position: 'relative', zIndex: 2 }}>
             <div className="pick-card" onClick={() => navigate(`/guide/${lastGuide.id}`)}>
               <img
@@ -43,41 +73,51 @@ export function HomePage() {
 
         <section className="section">
           <div className="section-header">
+            <span className="section-eyebrow">Business Guides</span>
             <h2>Popular Business Guides</h2>
             <p>Curated step-by-step guides to help you start and grow your business with confidence.</p>
           </div>
 
-          <div className="guide-grid">
-            {guides.map((guide) => (
-              <div
-                key={guide.id}
-                className="guide-card"
-                onClick={() => navigate(`/guide/${guide.id}`)}
-              >
-                <img
-                  className="card-image"
-                  src={guide.imageUrl}
-                  alt={guide.name}
-                  loading="lazy"
-                />
-                <h3>{guide.name}</h3>
-                <div className="card-capital">From {guide.minCapital}</div>
-                <div className="card-desc">
-                  {guide.freeContent.length + guide.fullContent.length} content sections to launch your {guide.name.toLowerCase()} business.
-                </div>
-                <div className="card-meta">
-                  <span>
-                    {'\u{1F4D6}'} {guide.freeContent.length + guide.fullContent.length} sections
-                  </span>
-                  {user?.role !== 'admin' && (
+          {loading ? (
+            <div className="loading-text">Loading guides...</div>
+          ) : (
+            <div className="guide-grid">
+              {guides.map((guide) => (
+                <div
+                  key={guide.id}
+                  className="guide-card"
+                  onClick={() => navigate(`/guide/${guide.id}`)}
+                >
+                  <div className="card-image-wrapper">
+                    <img
+                      className="card-image"
+                      src={guide.imageUrl}
+                      alt={guide.name}
+                      loading="lazy"
+                    />
+                    <div className="card-image-overlay" />
+                    <div className="card-badge">{guide.minCapital}</div>
+                  </div>
+                  <div className="card-body">
+                    <h3>{guide.name}</h3>
+                    <div className="card-desc">
+                      {guide.freeContent.length + guide.fullContent.length} content sections to launch your {guide.name.toLowerCase()} business.
+                    </div>
+                  </div>
+                  <div className="card-footer">
                     <span>
-                      {'\u2B50'} Unlock full guide
+                      {'\u{1F4D6}'} {guide.freeContent.length + guide.fullContent.length} sections
                     </span>
-                  )}
+                    {user?.role !== 'admin' && (
+                      <span>
+                        {'\u2B50'} Unlock full guide
+                      </span>
+                    )}
+                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </section>
       </div>
     </>

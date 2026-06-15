@@ -96,8 +96,8 @@ export function PaymentDialog({ guideName, guideId, onClose, onSuccess }: Paymen
   return (
     <div className="dialog-overlay" onClick={() => !loading && onClose()}>
       <div className="dialog" onClick={(e) => e.stopPropagation()}>
-        <h3>Paystack</h3>
-        <div className="dialog-sub">Unlock &quot;{guideName}&quot; Full Guide</div>
+        <h3>Unlock Full Guide</h3>
+        <div className="dialog-sub">Pay securely with Paystack</div>
         <div className="dialog-price">₦1,000</div>
 
         {error && <div className="dialog-error">{error}</div>}

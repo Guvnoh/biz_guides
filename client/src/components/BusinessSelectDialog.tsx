@@ -1,7 +1,7 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api } from '../api'
-import { guides, BusinessGuide } from '../data/guides'
+import { BusinessGuide } from '../data/guides'
 import { useAuth } from './AuthContext'
 
 interface BusinessSelectDialogProps {
@@ -12,9 +12,14 @@ export function BusinessSelectDialog({ onComplete }: BusinessSelectDialogProps) 
   const navigate = useNavigate()
   const { setUser } = useAuth()
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
+  const [fetchedGuides, setFetchedGuides] = useState<BusinessGuide[]>([])
   const [step, setStep] = useState<'select' | 'awarded'>('select')
   const [awardedGuide, setAwardedGuide] = useState<BusinessGuide | null>(null)
   const [submitting, setSubmitting] = useState(false)
+
+  useEffect(() => {
+    api.getGuides().then(setFetchedGuides).catch(() => {})
+  }, [])
 
   const toggle = (id: string) => {
     setSelectedIds((prev) => {
@@ -27,7 +32,7 @@ export function BusinessSelectDialog({ onComplete }: BusinessSelectDialogProps) 
 
   const completeOnboarding = (ids: string[]) =>
     api.completeOnboarding(ids).then((res) => {
-      const awarded = guides.find((g) => g.id === res.awardedGuide)
+      const awarded = fetchedGuides.find((g) => g.id === res.awardedGuide)
       setAwardedGuide(awarded || null)
       setStep('awarded')
 
@@ -118,7 +123,7 @@ export function BusinessSelectDialog({ onComplete }: BusinessSelectDialogProps) 
         </div>
 
         <div className="business-grid">
-          {guides.map((guide) => {
+          {fetchedGuides.map((guide) => {
             const selected = selectedIds.has(guide.id)
             return (
               <div

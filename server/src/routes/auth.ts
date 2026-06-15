@@ -20,7 +20,17 @@ router.post('/send-otp', async (req: Request, res: Response) => {
 
     const existing = await User.findOne({ phone: phone.trim() })
     if (existing) {
-      res.status(409).json({ error: 'Phone number already registered. Please login.' })
+      if (existing.name && existing.password) {
+        res.status(409).json({ error: 'Phone number already registered. Please login.' })
+        return
+      }
+      const otp = Math.floor(100000 + Math.random() * 900000).toString()
+      const otpExpires = new Date(Date.now() + 10 * 60 * 1000)
+      existing.otp = otp
+      existing.otpExpires = otpExpires
+      await existing.save()
+      console.log(`[OTP] ${phone}: ${otp}`)
+      res.json({ success: true, message: 'OTP sent to your phone' })
       return
     }
 

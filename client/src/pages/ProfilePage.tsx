@@ -1,10 +1,20 @@
-import { getGuideById } from '../data/guides'
+import { useState, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { BusinessGuide } from '../data/guides'
 import { useAuth } from '../components/AuthContext'
+import { api } from '../api'
 
 export function ProfilePage() {
   const { user } = useAuth()
-  const unlockedGuides: string[] = JSON.parse(localStorage.getItem('unlockedGuides') || '[]')
-  const guideItems = unlockedGuides.map((id) => getGuideById(id)).filter(Boolean)
+  const navigate = useNavigate()
+  const [guides, setGuides] = useState<BusinessGuide[]>([])
+
+  useEffect(() => {
+    api.getGuides().then(setGuides).catch(() => {})
+  }, [])
+
+  const unlockedIds: string[] = user?.unlockedGuides || JSON.parse(localStorage.getItem('unlockedGuides') || '[]')
+  const guideItems = guides.filter((g) => unlockedIds.includes(g.id))
 
   return (
     <div className="page-container">
@@ -27,13 +37,16 @@ export function ProfilePage() {
           </h3>
           {guideItems.length === 0 ? (
             <div className="empty-state">
-              <span className="empty-icon">{'\u{1F512}'}</span>
+              <span className="empty-icon">{'\u{1F4D6}'}</span>
               <p>No unlocked guides yet</p>
               <p style={{ fontSize: 12, marginTop: 4 }}>Unlock a guide to see it here</p>
+              <button className="btn-auth" style={{ marginTop: 16 }} onClick={() => navigate('/guides')}>
+                Browse Guides
+              </button>
             </div>
           ) : (
-            guideItems.map((guide) => guide && (
-              <div key={guide.id} className="unlocked-item">
+            guideItems.map((guide) => (
+              <div key={guide.id} className="unlocked-item" style={{ cursor: 'pointer' }} onClick={() => navigate(`/guide/${guide.id}`)}>
                 <span className="check-icon">{'\u2705'}</span>
                 <span>{guide.name}</span>
               </div>

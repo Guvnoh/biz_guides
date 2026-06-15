@@ -71,7 +71,7 @@ export function Header() {
               </button>
             </>
           ) : (
-            <button className={location.pathname === '/login' ? 'active' : ''} onClick={() => navigate('/login')}>
+            <button className={`btn-signin${location.pathname === '/login' ? ' active' : ''}`} onClick={() => navigate('/login')}>
               <span className="nav-icon">{'\u{1F464}'}</span>
               <span>Sign In</span>
             </button>

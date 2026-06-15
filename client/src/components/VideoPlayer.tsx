@@ -8,15 +8,7 @@ export function VideoPlayer({ videoUrl }: VideoPlayerProps) {
   const [playing, setPlaying] = useState(false)
 
   if (!videoUrl) {
-    return (
-      <div className="video-container">
-        <div className="play-btn">
-          <div className="play-triangle" />
-        </div>
-        <div className="video-label">Watch 2min Overview</div>
-        <div className="video-sublabel">How to start this business</div>
-      </div>
-    )
+    return null
   }
 
   if (playing) {
@@ -38,7 +30,7 @@ export function VideoPlayer({ videoUrl }: VideoPlayerProps) {
         alt="Video thumbnail"
         loading="lazy"
       />
-        <div className="play-overlay">
+      <div className="play-overlay">
         <div className="play-btn">
           <div className="play-triangle" />
         </div>

@@ -53,15 +53,26 @@ export function GuideDetailPage() {
   useEffect(() => {
     if (guideId) {
       localStorage.setItem('lastViewedGuide', guideId)
+
+      if (guide?.isUnlocked) {
+        setUnlocked(true)
+        return
+      }
+
+      if (isAdmin) {
+        setUnlocked(true)
+        return
+      }
+
       const stored = JSON.parse(localStorage.getItem('unlockedGuides') || '[]')
       const fromUser = user?.unlockedGuides || []
       const allUnlocked = [...new Set([...stored, ...fromUser])]
       if (allUnlocked.length > stored.length) {
         localStorage.setItem('unlockedGuides', JSON.stringify(allUnlocked))
       }
-      setUnlocked(allUnlocked.includes(guideId) || isAdmin)
+      setUnlocked(allUnlocked.includes(guideId))
     }
-  }, [guideId, isAdmin, user?.unlockedGuides])
+  }, [guideId, isAdmin, user?.unlockedGuides, guide?.isUnlocked])
 
   const handleSubmitQuestion = async () => {
     if (!qaText.trim()) return
@@ -106,159 +117,164 @@ export function GuideDetailPage() {
   }
 
   return (
-    <div className="page-container">
-      <div className="detail-header">
-        <button className="back-link" onClick={() => navigate(-1)}>
-          <span className="back-arrow">{'\u2190'}</span>
-          Back to guides
-        </button>
-        <h1>{guide.name}</h1>
-        <div className="detail-meta">
-          <span>Start from {guide.minCapital}</span>
-          <span>&middot;</span>
-          <span>{guide.freeContent.length + guide.fullContent.length} sections</span>
+    <>
+      <div className="detail-hero" style={{ '--guide-image': `url(${guide.imageUrl})` } as React.CSSProperties}>
+        <div className="detail-hero-overlay" />
+        <div className="detail-hero-content page-container">
+          <button className="back-link-white" onClick={() => navigate(-1)}>
+            ← Back to guides
+          </button>
+          <h1>{guide.name}</h1>
+          <div className="detail-meta-row">
+            <span className="detail-meta-pill">Start from {guide.minCapital}</span>
+            <span className="detail-meta-pill">{guide.freeContent.length + guide.fullContent.length} sections</span>
+          </div>
         </div>
       </div>
 
-      <div className="video-section">
-        <VideoPlayer videoUrl={guide.videoUrl} />
-      </div>
+      <div className="page-container">
+        <div className="video-section">
+          <VideoPlayer videoUrl={guide.videoUrl} />
+        </div>
 
-      <div className="content-grid">
-        <div className="content-main">
-          <div className="guide-content">
-            <h2>Free Overview</h2>
-            <div className="content-blocks">
-              {renderContent(guide.freeContent)}
-            </div>
-
-            {unlocked && guide.fullContent.length > 0 && (
-              <>
-                <div className="full-content-divider">
-                  <span>Full Guide</span>
-                </div>
-                <div className="content-blocks">
-                  {renderContent(guide.fullContent)}
-                </div>
-              </>
-            )}
-          </div>
-
-          <div className="interaction-section">
-            <div className="interaction-grid">
-              <div className="interaction-card">
-                <h4>
-                  <span className="section-icon">{'\u{1F4AC}'}</span>
-                  Ask a Question
-                </h4>
-                <textarea
-                  placeholder={`Ask a question about ${guide.name}...`}
-                  value={qaText}
-                  onChange={(e) => setQaText(e.target.value)}
-                  disabled={qaSubmitted}
-                />
-                {qaError && <div className="field-error">{qaError}</div>}
-                {qaSubmitted ? (
-                  <div className="rating-submitted">Question submitted!</div>
-                ) : (
-                  <button
-                    className="btn-submit"
-                    disabled={!qaText.trim()}
-                    onClick={handleSubmitQuestion}
-                  >
-                    Submit Question
-                  </button>
-                )}
+        <div className="content-grid">
+          <div className="content-main">
+            <div className="guide-content">
+              <h2>Free Overview</h2>
+              <div className="content-blocks">
+                {renderContent(guide.freeContent)}
               </div>
 
-              <div className="interaction-card">
-                <h4>
-                  <span className="section-icon">{'\u2B50'}</span>
-                  Rate this guide
-                </h4>
-                <div className="stars">
-                  {[1, 2, 3, 4, 5].map((i) => (
-                    <button
-                      key={i}
-                      className={i <= rating ? 'active' : ''}
-                      onClick={() => setRating(i)}
-                      disabled={submittedRating > 0}
-                    >
-                      {i <= rating ? '\u2605' : '\u2606'}
-                    </button>
-                  ))}
-                </div>
-                {ratingError && <div className="field-error">{ratingError}</div>}
-                {submittedRating === 0 ? (
-                  <button
-                    className="btn-rate"
-                    disabled={rating === 0}
-                    onClick={handleSubmitRating}
-                  >
-                    Submit Rating
-                  </button>
-                ) : (
-                  <div className="rating-submitted">
-                    You rated this guide {submittedRating}/5
+              {unlocked && guide.fullContent.length > 0 && (
+                <>
+                  <div className="full-content-divider">
+                    <span>Full Guide</span>
                   </div>
+                  <div className="content-blocks">
+                    {renderContent(guide.fullContent)}
+                  </div>
+                </>
+              )}
+            </div>
+
+            <div className="interaction-section">
+              <div className="interaction-grid">
+                <div className="interaction-card">
+                  <h4>
+                    <span className="section-icon">{'\u{1F4AC}'}</span>
+                    Ask a Question
+                  </h4>
+                  <textarea
+                    placeholder={`Ask a question about ${guide.name}...`}
+                    value={qaText}
+                    onChange={(e) => setQaText(e.target.value)}
+                    disabled={qaSubmitted}
+                  />
+                  {qaError && <div className="field-error">{qaError}</div>}
+                  {qaSubmitted ? (
+                    <div className="rating-submitted">Question submitted!</div>
+                  ) : (
+                    <button
+                      className="btn-submit"
+                      disabled={!qaText.trim()}
+                      onClick={handleSubmitQuestion}
+                    >
+                      Submit Question
+                    </button>
+                  )}
+                </div>
+
+                <div className="interaction-card">
+                  <h4>
+                    <span className="section-icon">{'\u2B50'}</span>
+                    Rate this guide
+                  </h4>
+                  <div className="stars">
+                    {[1, 2, 3, 4, 5].map((i) => (
+                      <button
+                        key={i}
+                        className={i <= rating ? 'active' : ''}
+                        onClick={() => setRating(i)}
+                        disabled={submittedRating > 0}
+                      >
+                        {i <= rating ? '\u2605' : '\u2606'}
+                      </button>
+                    ))}
+                  </div>
+                  {ratingError && <div className="field-error">{ratingError}</div>}
+                  {submittedRating === 0 ? (
+                    <button
+                      className="btn-rate"
+                      disabled={rating === 0}
+                      onClick={handleSubmitRating}
+                    >
+                      Submit Rating
+                    </button>
+                  ) : (
+                    <div className="rating-submitted">
+                      You rated this guide {submittedRating}/5
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="content-sidebar">
+            <div className="sidebar-card">
+              <img
+                className="sidebar-image"
+                src={guide.imageUrl}
+                alt={guide.name}
+                loading="lazy"
+              />
+              <div className="sidebar-card-body">
+                <h3>{unlocked ? 'Full Guide: Unlocked' : 'Unlock Full Guide'}</h3>
+                {unlocked ? (
+                  <div className="unlocked-content">
+                    <h4>
+                      <span className="section-icon">{'\u2705'}</span>
+                      {isAdmin ? 'Admin \u2014 full access' : 'You have full access'}
+                    </h4>
+                    <p>The complete guide with {guide.fullContent.length} sections has been unlocked.</p>
+                  </div>
+                ) : (
+                  <>
+                    <p>
+                      Get the complete guide with detailed information, insider tips, and resources to launch your {guide.name.toLowerCase()} business the right way.
+                    </p>
+                    <div className="price">
+                      \u20A61,000 <span className="price-sub">one-time payment</span>
+                    </div>
+                    {user ? (
+                      <button className="btn-unlock" onClick={() => setShowPayment(true)}>
+                        <span className="btn-icon-img">{'\u{1F4B3}'}</span>
+                        Pay with Paystack
+                      </button>
+                    ) : (
+                      <button className="btn-unlock" onClick={() => navigate('/login')}>
+                        Sign in to unlock
+                      </button>
+                    )}
+                  </>
                 )}
               </div>
             </div>
           </div>
         </div>
 
-        <div className="content-sidebar">
-          <div className="sidebar-card">
-            <img
-              className="sidebar-image"
-              src={guide.imageUrl}
-              alt={guide.name}
-              loading="lazy"
-            />
-            <h3>{unlocked ? 'Full Guide: Unlocked' : 'Unlock Full Guide'}</h3>
-            {unlocked ? (
-              <div className="unlocked-content">
-                <h4>
-                  <span className="section-icon">{'\u2705'}</span>
-                  {isAdmin ? 'Admin \u2014 full access' : 'You have full access'}
-                </h4>
-                <p>The complete guide with {guide.fullContent.length} sections has been unlocked.</p>
-              </div>
-            ) : (
-              <>
-                <p>
-                  Get the complete guide with detailed information, insider tips, and resources to launch your {guide.name.toLowerCase()} business the right way.
-                </p>
-                <div className="price">
-                  \u20A61,000 <span className="price-sub">one-time payment</span>
-                </div>
-                {user ? (
-                  <button className="btn-secondary" onClick={() => setShowPayment(true)}>
-                    <span className="btn-icon-img">{'\u{1F4B3}'}</span>
-                    Pay with Paystack
-                  </button>
-                ) : (
-                  <button className="btn-secondary" onClick={() => navigate('/login')}>
-                    Sign in to unlock
-                  </button>
-                )}
-              </>
-            )}
-          </div>
-        </div>
+        {showPayment && (
+          <PaymentDialog
+            guideName={guide.name}
+            guideId={guide.id}
+            onClose={() => setShowPayment(false)}
+            onSuccess={() => {
+              setShowPayment(false)
+              setUnlocked(true)
+            }}
+          />
+        )}
       </div>
-
-      {showPayment && (
-        <PaymentDialog
-          guideName={guide.name}
-          guideId={guide.id}
-          onClose={() => setShowPayment(false)}
-          onSuccess={() => {
-            setShowPayment(false)
-            setUnlocked(true)
-          }}
-        />
-      )}
-    </div>
+    </>
   )
 }
