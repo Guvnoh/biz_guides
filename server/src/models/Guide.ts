@@ -1,31 +1,34 @@
 import mongoose, { Schema, Document } from 'mongoose'
 
-export interface GuideStep {
-  title: string
-  content: string
+export interface ContentBlock {
+  type: 'text' | 'image'
+  value: string
 }
 
 export interface IGuide extends Document {
   id: string
   name: string
-  icon: string
   imageUrl: string
   minCapital: string
-  steps: GuideStep[]
-  lockedContent: string
+  freeContent: ContentBlock[]
+  fullContent: ContentBlock[]
   color: string
   videoUrl: string
   ratings: number[]
 }
 
+const ContentBlockSchema = new Schema<ContentBlock>({
+  type: { type: String, enum: ['text', 'image'], required: true },
+  value: { type: String, required: true },
+}, { _id: false })
+
 const GuideSchema = new Schema<IGuide>({
   id: { type: String, required: true, unique: true },
   name: { type: String, required: true },
-  icon: { type: String, required: true },
   imageUrl: { type: String, default: '' },
   minCapital: { type: String, required: true },
-  steps: [{ title: String, content: String }],
-  lockedContent: { type: String, required: true },
+  freeContent: [ContentBlockSchema],
+  fullContent: [ContentBlockSchema],
   color: { type: String, required: true },
   videoUrl: { type: String, default: '' },
   ratings: { type: [Number], default: [] },

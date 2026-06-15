@@ -1,17 +1,25 @@
+import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { Icons } from './Icons'
 import { useAuth } from './AuthContext'
+import { ConfirmDialog } from './ConfirmDialog'
+
+const navIcons: Record<string, string> = {
+  '/': '\u{1F3E0}',
+  '/guides': '\u{1F4D6}',
+  '/qa': '\u{1F4AC}',
+}
 
 const navItems = [
-  { path: '/', label: 'Home', icon: 'Home' },
-  { path: '/guides', label: 'Guides', icon: 'MenuBook' },
-  { path: '/qa', label: 'Q&A', icon: 'Forum' },
+  { path: '/', label: 'Home' },
+  { path: '/guides', label: 'Guides' },
+  { path: '/qa', label: 'Q&A' },
 ] as const
 
 export function Header() {
   const location = useLocation()
   const navigate = useNavigate()
   const { user, logout } = useAuth()
+  const [showLogout, setShowLogout] = useState(false)
 
   return (
     <header className="site-header">
@@ -26,14 +34,13 @@ export function Header() {
         <nav className="header-nav">
           {navItems.map((item) => {
             const active = location.pathname === item.path
-            const Icon = Icons[item.icon]
             return (
               <button
                 key={item.path}
                 className={active ? 'active' : ''}
                 onClick={() => navigate(item.path)}
               >
-                <Icon />
+                <span className="nav-icon">{navIcons[item.path]}</span>
                 <span>{item.label}</span>
               </button>
             )
@@ -52,11 +59,11 @@ export function Header() {
           <div style={{ width: 1, height: 24, background: 'var(--border)', margin: '0 4px' }} />
           {user ? (
             <>
-              <button onClick={() => navigate('/profile')}>
-                <Icons.Person />
-                <span>{user.name}</span>
+              <button onClick={() => navigate(user.role === 'admin' ? '/settings' : '/profile')}>
+                <span className="nav-icon">{user.role === 'admin' ? '\u2699\u{FE0F}' : '\u{1F464}'}</span>
+                <span>{user.role === 'admin' ? 'Settings' : user.name}</span>
               </button>
-              <button onClick={() => { logout(); navigate('/') }}>
+              <button onClick={() => setShowLogout(true)}>
                 <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18">
                   <path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z" />
                 </svg>
@@ -65,12 +72,26 @@ export function Header() {
             </>
           ) : (
             <button className={location.pathname === '/login' ? 'active' : ''} onClick={() => navigate('/login')}>
-              <Icons.Person />
+              <span className="nav-icon">{'\u{1F464}'}</span>
               <span>Sign In</span>
             </button>
           )}
         </nav>
       </div>
+
+      {showLogout && (
+        <ConfirmDialog
+          title="Log out"
+          message="Are you sure you want to log out?"
+          confirmLabel="Log out"
+          onConfirm={() => {
+            logout()
+            navigate('/')
+            setShowLogout(false)
+          }}
+          onCancel={() => setShowLogout(false)}
+        />
+      )}
     </header>
   )
 }

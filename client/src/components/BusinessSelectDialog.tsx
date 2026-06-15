@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Icons, getIconForGuide } from './Icons'
 import { api } from '../api'
 import { guides, BusinessGuide } from '../data/guides'
 import { useAuth } from './AuthContext'
@@ -26,11 +25,8 @@ export function BusinessSelectDialog({ onComplete }: BusinessSelectDialogProps) 
     })
   }
 
-  const handleContinue = async () => {
-    setSubmitting(true)
-    try {
-      const res = await api.completeOnboarding([...selectedIds])
-      setUser((prev) => prev ? { ...prev, hasSeenOnboarding: true } : null)
+  const completeOnboarding = (ids: string[]) =>
+    api.completeOnboarding(ids).then((res) => {
       const awarded = guides.find((g) => g.id === res.awardedGuide)
       setAwardedGuide(awarded || null)
       setStep('awarded')
@@ -40,35 +36,36 @@ export function BusinessSelectDialog({ onComplete }: BusinessSelectDialogProps) 
         unlocked.push(res.awardedGuide)
         localStorage.setItem('unlockedGuides', JSON.stringify(unlocked))
       }
+    })
+
+  const dismiss = () => {
+    setUser((prev) => prev ? { ...prev, hasSeenOnboarding: true } : null)
+    onComplete()
+  }
+
+  const handleContinue = async () => {
+    setSubmitting(true)
+    try {
+      await completeOnboarding([...selectedIds])
     } catch {
       setSubmitting(false)
-      onComplete()
+      dismiss()
     }
   }
 
   const handleSkip = async () => {
     setSubmitting(true)
     try {
-      const res = await api.completeOnboarding([])
-      setUser((prev) => prev ? { ...prev, hasSeenOnboarding: true } : null)
-      const awarded = guides.find((g) => g.id === res.awardedGuide)
-      setAwardedGuide(awarded || null)
-      setStep('awarded')
-
-      const unlocked = JSON.parse(localStorage.getItem('unlockedGuides') || '[]')
-      if (!unlocked.includes(res.awardedGuide)) {
-        unlocked.push(res.awardedGuide)
-        localStorage.setItem('unlockedGuides', JSON.stringify(unlocked))
-      }
+      await completeOnboarding([])
     } catch {
       setSubmitting(false)
-      onComplete()
+      dismiss()
     }
   }
 
   if (step === 'awarded') {
     const handleCheckItOut = () => {
-      onComplete()
+      dismiss()
       if (awardedGuide) navigate(`/guide/${awardedGuide.id}`)
     }
 
@@ -86,13 +83,13 @@ export function BusinessSelectDialog({ onComplete }: BusinessSelectDialogProps) 
                 <strong>{awardedGuide.name}</strong> has been unlocked for you — completely free.
               </div>
               <div className="awarded-meta">
-                <span>{awardedGuide.steps.length} Steps</span>
+                <span>{awardedGuide.freeContent.length + awardedGuide.fullContent.length} Sections</span>
                 <span>{awardedGuide.minCapital}</span>
               </div>
               <button className="btn-auth" onClick={handleCheckItOut}>
                 Check it out
               </button>
-              <button className="btn-skip" onClick={onComplete}>
+              <button className="btn-skip" onClick={dismiss}>
                 Maybe later
               </button>
             </>
@@ -102,7 +99,7 @@ export function BusinessSelectDialog({ onComplete }: BusinessSelectDialogProps) 
               <div className="dialog-sub">
                 Enjoy your free guide and start your business journey!
               </div>
-              <button className="btn-auth" onClick={onComplete}>
+              <button className="btn-auth" onClick={dismiss}>
                 Start Exploring
               </button>
             </>
@@ -123,7 +120,6 @@ export function BusinessSelectDialog({ onComplete }: BusinessSelectDialogProps) 
         <div className="business-grid">
           {guides.map((guide) => {
             const selected = selectedIds.has(guide.id)
-            const Icon = Icons[getIconForGuide(guide.icon)]
             return (
               <div
                 key={guide.id}
@@ -131,10 +127,10 @@ export function BusinessSelectDialog({ onComplete }: BusinessSelectDialogProps) 
                 onClick={() => toggle(guide.id)}
               >
                 <div className="business-option-check">
-                  {selected && <Icons.CheckCircle />}
+                  {selected && <span className="check-icon">{'\u2705'}</span>}
                 </div>
                 <div className="business-option-icon" style={{ background: guide.color }}>
-                  <Icon />
+                  <img src={guide.imageUrl} alt={guide.name} />
                 </div>
                 <div className="business-option-name">{guide.name}</div>
                 <div className="business-option-capital">{guide.minCapital}</div>

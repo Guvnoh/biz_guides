@@ -524,12 +524,6 @@ input, textarea {
   box-shadow: 0 4px 16px rgba(0,0,0,0.2);
 }
 
-.video-container .play-btn svg {
-  width: 36px;
-  height: 36px;
-  color: var(--dark-text);
-}
-
 .video-container .video-label {
   font-size: 18px;
   font-weight: 700;
@@ -1144,6 +1138,14 @@ input, textarea {
   border-color: var(--gold);
 }
 
+.password-section .password-wrapper input {
+  padding-right: 36px;
+}
+
+.password-section .password-toggle {
+  right: 6px;
+}
+
 .password-section .success-msg {
   font-size: 13px;
   color: var(--nigerian-green);
@@ -1310,6 +1312,43 @@ input, textarea {
   border-color: var(--gold);
 }
 
+.password-wrapper {
+  position: relative;
+}
+
+.password-wrapper input {
+  padding-right: 40px;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  padding: 4px;
+  cursor: pointer;
+  color: var(--light-text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 4px;
+  transition: color 0.2s, background 0.2s;
+}
+
+.password-toggle:hover {
+  color: var(--dark-text);
+  background: rgba(0,0,0,0.05);
+}
+
+.password-toggle svg {
+  width: 20px;
+  height: 20px;
+}
+
 .form-row {
   display: flex;
   gap: 12px;
@@ -1406,6 +1445,14 @@ input, textarea {
 
 .auth-card .form-group input:focus {
   border-color: var(--gold);
+}
+
+.auth-card .password-wrapper input {
+  padding-right: 40px;
+}
+
+.auth-card .password-toggle {
+  right: 10px;
 }
 
 .auth-card .auth-error {
@@ -1674,6 +1721,64 @@ input, textarea {
   margin-top: 8px;
 }
 
+/* Admin form sections */
+.form-section {
+  margin-bottom: 24px;
+}
+
+.form-section-header {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--medium-text);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 16px;
+}
+
+.form-section-desc {
+  font-size: 13px;
+  color: var(--light-text);
+  margin-bottom: 12px;
+}
+
+.image-preview {
+  width: 100%;
+  height: 140px;
+  border-radius: 8px;
+  object-fit: cover;
+  margin-top: 8px;
+  background: var(--surface-light);
+}
+
+.color-input-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0 12px;
+  background: var(--card-bg);
+}
+
+.color-input-wrapper input[type="color"] {
+  width: 28px;
+  height: 28px;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  background: none;
+  border-radius: 4px;
+}
+
+.color-input-wrapper .color-value {
+  font-size: 13px;
+  color: var(--light-text);
+  font-family: 'SF Mono', 'Fira Code', monospace;
+}
+
 /* ============ ONBOARDING DIALOG ============ */
 .dialog-select {
   max-width: 640px;
@@ -1770,11 +1875,6 @@ input, textarea {
   color: var(--nigerian-green);
 }
 
-.business-option-check svg {
-  width: 20px;
-  height: 20px;
-}
-
 .business-option-icon {
   width: 40px;
   height: 40px;
@@ -1784,11 +1884,6 @@ input, textarea {
   justify-content: center;
   color: #fff;
   margin: 0 auto 8px;
-}
-
-.business-option-icon svg {
-  width: 20px;
-  height: 20px;
 }
 
 .business-option-name {
@@ -1825,6 +1920,12 @@ input, textarea {
 .btn-skip:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+.field-error {
+  font-size: 13px;
+  color: #e53935;
+  margin-bottom: 8px;
 }
 
 @media (max-width: 600px) {
@@ -1899,4 +2000,124 @@ input, textarea {
   .header-nav button {
     padding: 8px 10px;
   }
+}
+
+.nav-icon {
+  font-size: 16px;
+  line-height: 1;
+}
+
+.section-icon {
+  font-size: 16px;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
+.btn-icon-img {
+  font-size: 16px;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
+.avatar-icon {
+  font-size: 22px;
+}
+
+.empty-icon {
+  font-size: 40px;
+  display: block;
+  margin-bottom: 12px;
+}
+
+.back-arrow {
+  font-size: 16px;
+  margin-right: 4px;
+}
+
+.check-icon {
+  font-size: 16px;
+}
+
+.step-image {
+  width: 100%;
+  max-height: 240px;
+  object-fit: cover;
+  border-radius: 10px;
+  margin-top: 12px;
+}
+
+.video-container .play-btn .play-triangle {
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 14px 0 14px 24px;
+  border-color: transparent transparent transparent var(--dark-text);
+  margin-left: 4px;
+}
+
+.business-option-icon img {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+.business-option-check .check-icon {
+  font-size: 18px;
+}
+
+.step-editor-row input[type="text"],
+.step-editor-row input:not([type]) {
+  width: 100%;
+  margin-bottom: 6px;
+}
+
+.otp-row {
+  display: flex;
+  gap: 8px;
+}
+
+.otp-row input {
+  flex: 1;
+}
+
+.btn-resent-otp {
+  height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--card-bg);
+  color: var(--dark-text);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.btn-resent-otp:hover {
+  border-color: var(--gold);
+  background: var(--gold-light);
+}
+
+.confirm-dialog {
+  max-width: 380px;
+  text-align: center;
+}
+
+.confirm-dialog h3 {
+  margin-bottom: 8px;
+}
+
+.confirm-message {
+  font-size: 14px;
+  color: var(--medium-text);
+  margin-bottom: 24px;
+  line-height: 1.5;
+}
+
+.confirm-dialog .dialog-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
 }

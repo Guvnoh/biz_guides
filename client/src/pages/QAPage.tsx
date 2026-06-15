@@ -1,37 +1,71 @@
-import { useState } from 'react'
-import { qaItems as initialQaItems, QaItem } from '../data/guides'
-import { Icons } from '../components/Icons'
+import { useState, useEffect } from 'react'
+import { api } from '../api'
+import { QaItem } from '../data/guides'
+import { useAuth } from '../components/AuthContext'
 
 export function QAPage() {
-  const [items, setItems] = useState<QaItem[]>(initialQaItems)
+  const { user } = useAuth()
+  const [items, setItems] = useState<QaItem[]>([])
+  const [loading, setLoading] = useState(true)
   const [showDialog, setShowDialog] = useState(false)
   const [newQuestion, setNewQuestion] = useState('')
   const [replyTexts, setReplyTexts] = useState<Record<string, string>>({})
   const [showReplyFor, setShowReplyFor] = useState<string | null>(null)
+  const [submitting, setSubmitting] = useState(false)
+  const [error, setError] = useState('')
 
-  const handleSubmitQuestion = () => {
-    if (!newQuestion.trim()) return
-    const newItem: QaItem = {
-      id: `q${Date.now()}`,
-      userName: 'You',
-      question: newQuestion.trim(),
-      replies: [],
+  const loadItems = async () => {
+    try {
+      setItems(await api.getQaItems())
+    } catch { } finally {
+      setLoading(false)
     }
-    setItems([newItem, ...items])
-    setNewQuestion('')
-    setShowDialog(false)
   }
 
-  const handleSubmitReply = (itemId: string) => {
+  useEffect(() => { loadItems() }, [])
+
+  const handleSubmitQuestion = async () => {
+    if (!newQuestion.trim()) return
+    setSubmitting(true)
+    setError('')
+    try {
+      const item = await api.postQuestion(newQuestion.trim(), user?.name || 'Anonymous')
+      setItems([item, ...items])
+      setNewQuestion('')
+      setShowDialog(false)
+    } catch {
+      setError('Failed to submit question. Please try again.')
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const handleSubmitReply = async (itemId: string) => {
     const text = replyTexts[itemId]
     if (!text?.trim()) return
-    setItems(items.map((item) =>
-      item.id === itemId
-        ? { ...item, replies: [...item.replies, `You: ${text.trim()}`] }
-        : item
-    ))
-    setReplyTexts({ ...replyTexts, [itemId]: '' })
-    setShowReplyFor(null)
+    setSubmitting(true)
+    try {
+      await api.postReply(itemId, text.trim(), user?.name || 'Anonymous')
+      setItems(items.map((item) =>
+        item.qaId === itemId
+          ? { ...item, replies: [...item.replies, `${user?.name || 'Anonymous'}: ${text.trim()}`] }
+          : item
+      ))
+      setReplyTexts({ ...replyTexts, [itemId]: '' })
+      setShowReplyFor(null)
+    } catch {
+      setError('Failed to submit reply. Please try again.')
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  if (loading) {
+    return (
+      <div className="page-container" style={{ padding: '64px 24px', textAlign: 'center', color: 'var(--light-text)' }}>
+        Loading questions...
+      </div>
+    )
   }
 
   return (
@@ -42,59 +76,70 @@ export function QAPage() {
           <p>Get answers from real business owners and our community.</p>
         </div>
         <button className="btn-ask" onClick={() => setShowDialog(true)}>
-          <Icons.Add style={{ width: 18, height: 18 }} />
+          <span className="btn-icon-img">{'\u2795'}</span>
           Ask Question
         </button>
       </div>
 
+      {error && (
+        <div className="form-error" style={{ marginBottom: 16 }}>{error}</div>
+      )}
+
       <div className="qa-list">
-        {items.map((item) => (
-          <div key={item.id} className="qa-card">
-            <div className="qa-user">
-              <div className="avatar">
-                <Icons.Person />
-              </div>
-              <span className="user-name">{item.userName}</span>
-            </div>
-            <div className="qa-question">{item.question}</div>
-
-            {item.replies.map((reply, i) => (
-              <div key={i} className="qa-reply">{reply}</div>
-            ))}
-
-            {showReplyFor === item.id ? (
-              <div className="reply-input-area">
-                <textarea
-                  placeholder="Write a reply..."
-                  value={replyTexts[item.id] || ''}
-                  onChange={(e) => setReplyTexts({ ...replyTexts, [item.id]: e.target.value })}
-                />
-                <div className="reply-actions">
-                  <button className="btn-cancel" onClick={() => { setShowReplyFor(null); setReplyTexts({ ...replyTexts, [item.id]: '' }) }}>
-                    Cancel
-                  </button>
-                  <button
-                    className="btn-submit"
-                    style={{ width: 'auto', padding: '0 20px', height: 36, marginTop: 0 }}
-                    disabled={!replyTexts[item.id]?.trim()}
-                    onClick={() => handleSubmitReply(item.id)}
-                  >
-                    Reply
-                  </button>
+        {items.length === 0 ? (
+          <p style={{ textAlign: 'center', color: 'var(--light-text)', padding: '48px 0' }}>
+            No questions yet. Be the first to ask!
+          </p>
+        ) : (
+          items.map((item) => (
+            <div key={item.qaId} className="qa-card">
+              <div className="qa-user">
+                <div className="avatar">
+                  <span className="avatar-icon">{'\u{1F464}'}</span>
                 </div>
+                <span className="user-name">{item.userName}</span>
               </div>
-            ) : (
-              <button className="btn-reply" onClick={() => setShowReplyFor(item.id)}>
-                <Icons.Reply style={{ width: 16, height: 16 }} />
-                Reply
-              </button>
-            )}
-          </div>
-        ))}
+              <div className="qa-question">{item.question}</div>
+
+              {item.replies.map((reply, i) => (
+                <div key={i} className="qa-reply">{reply}</div>
+              ))}
+
+              {showReplyFor === item.qaId ? (
+                <div className="reply-input-area">
+                  <textarea
+                    placeholder="Write a reply..."
+                    value={replyTexts[item.qaId] || ''}
+                    onChange={(e) => setReplyTexts({ ...replyTexts, [item.qaId]: e.target.value })}
+                    disabled={submitting}
+                  />
+                  <div className="reply-actions">
+                    <button className="btn-cancel" onClick={() => { setShowReplyFor(null); setReplyTexts({ ...replyTexts, [item.qaId]: '' }) }}>
+                      Cancel
+                    </button>
+                    <button
+                      className="btn-submit"
+                      style={{ width: 'auto', padding: '0 20px', height: 36, marginTop: 0 }}
+                      disabled={!replyTexts[item.qaId]?.trim() || submitting}
+                      onClick={() => handleSubmitReply(item.qaId)}
+                    >
+                      Reply
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <button className="btn-reply" onClick={() => setShowReplyFor(item.qaId)}>
+                  <span className="btn-icon-img">{'\u21A9\u{FE0F}'}</span>
+                  Reply
+                </button>
+              )}
+            </div>
+          ))
+        )}
       </div>
 
       {showDialog && (
-        <div className="dialog-overlay" onClick={() => setShowDialog(false)}>
+        <div className="dialog-overlay" onClick={() => !submitting && setShowDialog(false)}>
           <div className="dialog" onClick={(e) => e.stopPropagation()}>
             <h3>Ask a New Question</h3>
             <div style={{ height: 8 }} />
@@ -120,10 +165,10 @@ export function QAPage() {
               <button
                 className="btn-submit"
                 style={{ width: 'auto', padding: '0 24px', height: 40, marginTop: 0 }}
-                disabled={!newQuestion.trim()}
+                disabled={!newQuestion.trim() || submitting}
                 onClick={handleSubmitQuestion}
               >
-                Submit
+                {submitting ? 'Submitting...' : 'Submit'}
               </button>
             </div>
           </div>

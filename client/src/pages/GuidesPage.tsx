@@ -1,6 +1,5 @@
 import { useNavigate } from 'react-router-dom'
 import { guides } from '../data/guides'
-import { Icons } from '../components/Icons'
 
 export function GuidesPage() {
   const navigate = useNavigate()
@@ -28,9 +27,9 @@ export function GuidesPage() {
             <div className="list-info">
               <h3>{guide.name}</h3>
               <div className="list-capital">Start from {guide.minCapital}</div>
-              <div className="list-steps">{guide.steps.length} steps to follow</div>
+              <div className="list-steps">{guide.freeContent.length + guide.fullContent.length} sections</div>
             </div>
-            <Icons.ArrowForward className="list-arrow" style={{ width: 20, height: 20 }} />
+            <span className="list-arrow">{'\u27A1\u{FE0F}'}</span>
           </div>
         ))}
       </section>

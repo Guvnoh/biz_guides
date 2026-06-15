@@ -2,10 +2,12 @@ import { BusinessGuide, QaItem } from './data/guides'
 
 interface AuthUser {
   id: string
+  phone: string
   email: string
   name: string
   role: string
   hasSeenOnboarding: boolean
+  unlockedGuides: string[]
 }
 
 const BASE = '/api'
@@ -31,10 +33,10 @@ export const api = {
   // Guides
   getGuides: () => fetchJSON<BusinessGuide[]>('/guides'),
   getGuide: (id: string) => fetchJSON<BusinessGuide>(`/guides/${id}`),
-  unlockGuide: (id: string, paymentInfo: { email: string; reference: string }) =>
-    fetchJSON<{ success: boolean }>(`/guides/${id}/unlock`, {
+  unlockGuide: (id: string, reference: string) =>
+    fetchJSON<{ success: boolean; unlockedGuides: string[] }>(`/guides/${id}/unlock`, {
       method: 'POST',
-      body: JSON.stringify(paymentInfo),
+      body: JSON.stringify({ reference }),
     }),
   rateGuide: (id: string, rating: number) =>
     fetchJSON<{ success: boolean }>(`/guides/${id}/rate`, {
@@ -62,9 +64,13 @@ export const api = {
     }),
 
   // Auth
-  signup: (email: string, password: string, name: string) =>
+  sendOtp: (phone: string) =>
+    fetchJSON<{ success: boolean; message: string }>(
+      '/auth/send-otp', { method: 'POST', body: JSON.stringify({ phone }) },
+    ),
+  signup: (name: string, phone: string, password: string, otp: string, email?: string) =>
     fetchJSON<{ token: string; user: AuthUser }>(
-      '/auth/signup', { method: 'POST', body: JSON.stringify({ email, password, name }) },
+      '/auth/signup', { method: 'POST', body: JSON.stringify({ name, phone, password, otp, email }) },
     ),
   login: (email: string, password: string) =>
     fetchJSON<{ token: string; user: AuthUser }>(

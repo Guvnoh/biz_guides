@@ -1,8 +1,43 @@
 import { Router, Request, Response } from 'express'
+import https from 'https'
 import { Guide } from '../models/Guide'
-import { requireAdmin } from '../middleware'
+import { User } from '../models/User'
+import { requireAuth, requireAdmin } from '../middleware'
 
 const router = Router()
+
+function verifyPaystackTransaction(reference: string): Promise<{ status: boolean; amount: number }> {
+  return new Promise((resolve, reject) => {
+    const secretKey = process.env.PAYSTACK_SECRET_KEY
+    if (!secretKey) {
+      reject(new Error('PAYSTACK_SECRET_KEY not configured'))
+      return
+    }
+    const options = {
+      hostname: 'api.paystack.co',
+      path: `/transaction/verify/${encodeURIComponent(reference)}`,
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${secretKey}`,
+        'Content-Type': 'application/json',
+      },
+    }
+    const req = https.request(options, (res) => {
+      let data = ''
+      res.on('data', (chunk) => { data += chunk })
+      res.on('end', () => {
+        try {
+          const json = JSON.parse(data)
+          resolve({ status: json.status, amount: json.data?.amount || 0 })
+        } catch {
+          reject(new Error('Invalid Paystack response'))
+        }
+      })
+    })
+    req.on('error', reject)
+    req.end()
+  })
+}
 
 router.get('/', async (_req: Request, res: Response) => {
   try {
@@ -28,7 +63,7 @@ router.get('/:id', async (req: Request, res: Response) => {
 
 router.post('/', requireAdmin, async (req: Request, res: Response) => {
   try {
-    const { id, name, icon, minCapital, steps, lockedContent, color, videoUrl } = req.body
+    const { id, name, minCapital, freeContent, fullContent, color, videoUrl, imageUrl } = req.body
     if (!id?.trim() || !name?.trim()) {
       res.status(400).json({ error: 'id and name are required' })
       return
@@ -38,7 +73,7 @@ router.post('/', requireAdmin, async (req: Request, res: Response) => {
       res.status(409).json({ error: 'A guide with this ID already exists' })
       return
     }
-    const guide = new Guide({ id: id.trim(), name, icon, minCapital, steps, lockedContent, color, videoUrl })
+    const guide = new Guide({ id: id.trim(), name, minCapital, freeContent, fullContent, color, videoUrl, imageUrl })
     await guide.save()
     res.status(201).json(guide)
   } catch {
@@ -53,7 +88,7 @@ router.put('/:id', requireAdmin, async (req: Request, res: Response) => {
       res.status(404).json({ error: 'Guide not found' })
       return
     }
-    const allowed = ['name', 'icon', 'minCapital', 'steps', 'lockedContent', 'color', 'videoUrl']
+    const allowed = ['name', 'minCapital', 'freeContent', 'fullContent', 'color', 'videoUrl', 'imageUrl']
     for (const key of allowed) {
       if (req.body[key] !== undefined) {
         (guide as any)[key] = req.body[key]
@@ -80,15 +115,49 @@ router.delete('/:id', requireAdmin, async (req: Request, res: Response) => {
   }
 })
 
-router.post('/:id/unlock', async (req: Request, res: Response) => {
+router.post('/:id/unlock', requireAuth, async (req: Request, res: Response) => {
   try {
     const guide = await Guide.findOne({ id: req.params.id })
     if (!guide) {
       res.status(404).json({ error: 'Guide not found' })
       return
     }
-    res.json({ success: true })
-  } catch {
+
+    const { reference } = req.body
+    if (!reference) {
+      res.status(400).json({ error: 'Payment reference is required' })
+      return
+    }
+
+    const verification = await verifyPaystackTransaction(reference)
+    if (!verification.status) {
+      res.status(400).json({ error: 'Payment verification failed' })
+      return
+    }
+
+    const expectedAmount = 100000
+    if (verification.amount !== expectedAmount) {
+      res.status(400).json({ error: 'Invalid payment amount' })
+      return
+    }
+
+    const user = await User.findById(req.user!.userId)
+    if (!user) {
+      res.status(404).json({ error: 'User not found' })
+      return
+    }
+
+    if (!user.unlockedGuides.includes(guide.id)) {
+      user.unlockedGuides.push(guide.id)
+      await user.save()
+    }
+
+    res.json({ success: true, unlockedGuides: user.unlockedGuides })
+  } catch (err: any) {
+    if (err.message === 'PAYSTACK_SECRET_KEY not configured') {
+      res.status(500).json({ error: 'Payment system not configured. Please contact support.' })
+      return
+    }
     res.status(500).json({ error: 'Failed to unlock guide' })
   }
 })

@@ -1,6 +1,5 @@
 import { useNavigate } from 'react-router-dom'
 import { guides, getGuideById } from '../data/guides'
-import { Icons } from '../components/Icons'
 import { useAuth } from '../components/AuthContext'
 
 export function HomePage() {
@@ -16,7 +15,7 @@ export function HomePage() {
           <h1>Start Small.<br />Win Big.</h1>
           <p>Step-by-step business guides for Nigerian entrepreneurs. From finding suppliers to making your first profit — we show you the way.</p>
           <button className="hero-cta" onClick={() => navigate('/guides')}>
-            <Icons.MenuBook style={{ width: 20, height: 20 }} />
+            <span className="btn-icon-img">{'\u{1F4D6}'}</span>
             Explore Guides
           </button>
         </div>
@@ -37,7 +36,7 @@ export function HomePage() {
                 <div className="pick-name">{lastGuide.name}</div>
                 <div className="pick-capital">You can start with {lastGuide.minCapital}</div>
               </div>
-              <Icons.ArrowForward className="pick-arrow" style={{ width: 20, height: 20 }} />
+              <span className="pick-arrow">{'\u{27A1}\u{FE0F}'}</span>
             </div>
           </div>
         )}
@@ -64,17 +63,15 @@ export function HomePage() {
                 <h3>{guide.name}</h3>
                 <div className="card-capital">From {guide.minCapital}</div>
                 <div className="card-desc">
-                  {guide.steps.length} actionable steps to launch your {guide.name.toLowerCase()} business.
+                  {guide.freeContent.length + guide.fullContent.length} content sections to launch your {guide.name.toLowerCase()} business.
                 </div>
                 <div className="card-meta">
                   <span>
-                    <Icons.MenuBook style={{ width: 14, height: 14 }} />
-                    {guide.steps.length} steps
+                    {'\u{1F4D6}'} {guide.freeContent.length + guide.fullContent.length} sections
                   </span>
                   {user?.role !== 'admin' && (
                     <span>
-                      <Icons.Star style={{ width: 14, height: 14 }} />
-                      Unlock full guide
+                      {'\u2B50'} Unlock full guide
                     </span>
                   )}
                 </div>

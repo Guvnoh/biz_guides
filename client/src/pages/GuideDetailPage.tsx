@@ -1,39 +1,103 @@
 import { useParams, useNavigate } from 'react-router-dom'
 import { useState, useEffect } from 'react'
-import { getGuideById } from '../data/guides'
-import { Icons } from '../components/Icons'
+import { BusinessGuide, ContentBlock } from '../data/guides'
+import { api } from '../api'
 import { useAuth } from '../components/AuthContext'
 import { VideoPlayer } from '../components/VideoPlayer'
 import { PaymentDialog } from '../components/PaymentDialog'
+
+function renderContent(blocks: ContentBlock[]) {
+  return blocks.map((block, i) => {
+    if (block.type === 'image') {
+      return (
+        <img
+          key={i}
+          className="content-image"
+          src={block.value}
+          alt=""
+          loading="lazy"
+        />
+      )
+    }
+    return <p key={i} className="content-text">{block.value}</p>
+  })
+}
 
 export function GuideDetailPage() {
   const { guideId } = useParams<{ guideId: string }>()
   const navigate = useNavigate()
   const { user } = useAuth()
-  const guide = guideId ? getGuideById(guideId) : undefined
 
+  const [guide, setGuide] = useState<BusinessGuide | null>(null)
+  const [loading, setLoading] = useState(true)
   const [unlocked, setUnlocked] = useState(false)
   const [showPayment, setShowPayment] = useState(false)
   const [qaText, setQaText] = useState('')
   const [qaSubmitted, setQaSubmitted] = useState(false)
+  const [qaError, setQaError] = useState('')
   const [rating, setRating] = useState(0)
   const [submittedRating, setSubmittedRating] = useState(0)
+  const [ratingError, setRatingError] = useState('')
 
   const isAdmin = user?.role === 'admin'
 
   useEffect(() => {
+    if (!guideId) return
+    setLoading(true)
+    api.getGuide(guideId)
+      .then(setGuide)
+      .catch(() => setGuide(null))
+      .finally(() => setLoading(false))
+  }, [guideId])
+
+  useEffect(() => {
     if (guideId) {
       localStorage.setItem('lastViewedGuide', guideId)
-      const unlockedGuides = JSON.parse(localStorage.getItem('unlockedGuides') || '[]')
-      setUnlocked(unlockedGuides.includes(guideId) || isAdmin)
+      const stored = JSON.parse(localStorage.getItem('unlockedGuides') || '[]')
+      const fromUser = user?.unlockedGuides || []
+      const allUnlocked = [...new Set([...stored, ...fromUser])]
+      if (allUnlocked.length > stored.length) {
+        localStorage.setItem('unlockedGuides', JSON.stringify(allUnlocked))
+      }
+      setUnlocked(allUnlocked.includes(guideId) || isAdmin)
     }
-  }, [guideId, isAdmin])
+  }, [guideId, isAdmin, user?.unlockedGuides])
+
+  const handleSubmitQuestion = async () => {
+    if (!qaText.trim()) return
+    setQaError('')
+    try {
+      await api.postQuestion(qaText.trim(), user?.name || 'Anonymous')
+      setQaSubmitted(true)
+    } catch {
+      setQaError('Failed to submit question. Please try again.')
+    }
+  }
+
+  const handleSubmitRating = async () => {
+    if (rating === 0) return
+    setRatingError('')
+    try {
+      await api.rateGuide(guideId!, rating)
+      setSubmittedRating(rating)
+    } catch {
+      setRatingError('Failed to submit rating. Please try again.')
+    }
+  }
+
+  if (loading) {
+    return (
+      <div className="page-container" style={{ padding: '40px 24px', textAlign: 'center', color: 'var(--light-text)' }}>
+        Loading guide...
+      </div>
+    )
+  }
 
   if (!guide) {
     return (
       <div className="page-container" style={{ padding: '40px 24px' }}>
         <button className="back-link" onClick={() => navigate(-1)}>
-          <Icons.ArrowBack style={{ width: 18, height: 18 }} />
+          <span className="back-arrow">{'\u2190'}</span>
           Back
         </button>
         <h1 style={{ marginTop: 16 }}>Guide not found</h1>
@@ -45,14 +109,14 @@ export function GuideDetailPage() {
     <div className="page-container">
       <div className="detail-header">
         <button className="back-link" onClick={() => navigate(-1)}>
-          <Icons.ArrowBack style={{ width: 18, height: 18 }} />
+          <span className="back-arrow">{'\u2190'}</span>
           Back to guides
         </button>
         <h1>{guide.name}</h1>
         <div className="detail-meta">
           <span>Start from {guide.minCapital}</span>
           <span>&middot;</span>
-          <span>{guide.steps.length} steps</span>
+          <span>{guide.freeContent.length + guide.fullContent.length} sections</span>
         </div>
       </div>
 
@@ -62,41 +126,54 @@ export function GuideDetailPage() {
 
       <div className="content-grid">
         <div className="content-main">
-          <div className="steps-section">
-            <h2>Step-by-Step Guide</h2>
-            {guide.steps.map((step, i) => (
-              <div key={i} className="step-card">
-                <div className="step-number">{i + 1}</div>
-                <h4>{step.title}</h4>
-                <p>{step.content}</p>
-              </div>
-            ))}
+          <div className="guide-content">
+            <h2>Free Overview</h2>
+            <div className="content-blocks">
+              {renderContent(guide.freeContent)}
+            </div>
+
+            {unlocked && guide.fullContent.length > 0 && (
+              <>
+                <div className="full-content-divider">
+                  <span>Full Guide</span>
+                </div>
+                <div className="content-blocks">
+                  {renderContent(guide.fullContent)}
+                </div>
+              </>
+            )}
           </div>
 
           <div className="interaction-section">
             <div className="interaction-grid">
               <div className="interaction-card">
                 <h4>
-                  <Icons.Forum style={{ width: 18, height: 18 }} />
+                  <span className="section-icon">{'\u{1F4AC}'}</span>
                   Ask a Question
                 </h4>
                 <textarea
                   placeholder={`Ask a question about ${guide.name}...`}
                   value={qaText}
                   onChange={(e) => setQaText(e.target.value)}
+                  disabled={qaSubmitted}
                 />
-                <button
-                  className="btn-submit"
-                  disabled={!qaText.trim()}
-                  onClick={() => setQaSubmitted(true)}
-                >
-                  {qaSubmitted ? 'Question Submitted ✓' : 'Submit Question'}
-                </button>
+                {qaError && <div className="field-error">{qaError}</div>}
+                {qaSubmitted ? (
+                  <div className="rating-submitted">Question submitted!</div>
+                ) : (
+                  <button
+                    className="btn-submit"
+                    disabled={!qaText.trim()}
+                    onClick={handleSubmitQuestion}
+                  >
+                    Submit Question
+                  </button>
+                )}
               </div>
 
               <div className="interaction-card">
                 <h4>
-                  <Icons.Star style={{ width: 18, height: 18 }} />
+                  <span className="section-icon">{'\u2B50'}</span>
                   Rate this guide
                 </h4>
                 <div className="stars">
@@ -111,11 +188,12 @@ export function GuideDetailPage() {
                     </button>
                   ))}
                 </div>
+                {ratingError && <div className="field-error">{ratingError}</div>}
                 {submittedRating === 0 ? (
                   <button
                     className="btn-rate"
                     disabled={rating === 0}
-                    onClick={() => setSubmittedRating(rating)}
+                    onClick={handleSubmitRating}
                   >
                     Submit Rating
                   </button>
@@ -141,23 +219,29 @@ export function GuideDetailPage() {
             {unlocked ? (
               <div className="unlocked-content">
                 <h4>
-                  <Icons.CheckCircle style={{ width: 22, height: 22 }} />
-                  {isAdmin ? 'Admin — full access' : 'You have full access'}
+                  <span className="section-icon">{'\u2705'}</span>
+                  {isAdmin ? 'Admin \u2014 full access' : 'You have full access'}
                 </h4>
-                <div className="unlocked-list">{guide.lockedContent}</div>
+                <p>The complete guide with {guide.fullContent.length} sections has been unlocked.</p>
               </div>
             ) : (
               <>
                 <p>
-                  Get the complete supplier list, pricing secrets, and insider tips to launch your {guide.name.toLowerCase()} business the right way.
+                  Get the complete guide with detailed information, insider tips, and resources to launch your {guide.name.toLowerCase()} business the right way.
                 </p>
                 <div className="price">
-                  ₦1,000 <span className="price-sub">one-time payment</span>
+                  \u20A61,000 <span className="price-sub">one-time payment</span>
                 </div>
-                <button className="btn-secondary" onClick={() => setShowPayment(true)}>
-                  <Icons.Payment style={{ width: 18, height: 18 }} />
-                  Pay with Paystack
-                </button>
+                {user ? (
+                  <button className="btn-secondary" onClick={() => setShowPayment(true)}>
+                    <span className="btn-icon-img">{'\u{1F4B3}'}</span>
+                    Pay with Paystack
+                  </button>
+                ) : (
+                  <button className="btn-secondary" onClick={() => navigate('/login')}>
+                    Sign in to unlock
+                  </button>
+                )}
               </>
             )}
           </div>
@@ -172,9 +256,6 @@ export function GuideDetailPage() {
           onSuccess={() => {
             setShowPayment(false)
             setUnlocked(true)
-            const unlockedGuides = JSON.parse(localStorage.getItem('unlockedGuides') || '[]')
-            unlockedGuides.push(guide.id)
-            localStorage.setItem('unlockedGuides', JSON.stringify(unlockedGuides))
           }}
         />
       )}

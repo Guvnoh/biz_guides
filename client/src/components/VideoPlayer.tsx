@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { Icons } from './Icons'
 
 interface VideoPlayerProps {
   videoUrl: string
@@ -12,7 +11,7 @@ export function VideoPlayer({ videoUrl }: VideoPlayerProps) {
     return (
       <div className="video-container">
         <div className="play-btn">
-          <Icons.PlayArrow />
+          <div className="play-triangle" />
         </div>
         <div className="video-label">Watch 2min Overview</div>
         <div className="video-sublabel">How to start this business</div>
@@ -39,9 +38,9 @@ export function VideoPlayer({ videoUrl }: VideoPlayerProps) {
         alt="Video thumbnail"
         loading="lazy"
       />
-      <div className="play-overlay">
+        <div className="play-overlay">
         <div className="play-btn">
-          <Icons.PlayArrow />
+          <div className="play-triangle" />
         </div>
         <div className="video-label">Watch 2min Overview</div>
         <div className="video-sublabel">How to start this business</div>

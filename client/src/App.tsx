@@ -8,6 +8,7 @@ import { GuidesPage } from './pages/GuidesPage'
 import { GuideDetailPage } from './pages/GuideDetailPage'
 import { QAPage } from './pages/QAPage'
 import { ProfilePage } from './pages/ProfilePage'
+import { SettingsPage } from './pages/SettingsPage'
 import { LoginPage } from './pages/LoginPage'
 import { SignupPage } from './pages/SignupPage'
 import { AdminPage } from './pages/AdminPage'
@@ -26,6 +27,7 @@ function AppContent() {
           <Route path="/guide/:guideId" element={<GuideDetailPage />} />
           <Route path="/qa" element={<QAPage />} />
           <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/settings" element={<SettingsPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/signup" element={<SignupPage />} />
           <Route path="/admin" element={<AdminPage />} />

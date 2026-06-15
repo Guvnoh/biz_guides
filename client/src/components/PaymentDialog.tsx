@@ -1,6 +1,6 @@
-import { useState } from 'react'
-import { Icons } from './Icons'
+import { useState, useEffect } from 'react'
 import { api } from '../api'
+import { useAuth } from './AuthContext'
 
 interface PaymentDialogProps {
   guideName: string
@@ -9,48 +9,92 @@ interface PaymentDialogProps {
   onSuccess: () => void
 }
 
+declare global {
+  interface Window {
+    PaystackPop: {
+      setup: (config: {
+        key: string
+        email: string
+        amount: number
+        ref: string
+        onClose: () => void
+        callback: (response: { reference: string; status: string }) => void
+      }) => { openIframe: () => void }
+    }
+  }
+}
+
 export function PaymentDialog({ guideName, guideId, onClose, onSuccess }: PaymentDialogProps) {
-  const [cardNumber, setCardNumber] = useState('')
-  const [expiry, setExpiry] = useState('')
-  const [cvv, setCvv] = useState('')
-  const [email, setEmail] = useState('')
-  const [processing, setProcessing] = useState(false)
+  const { user } = useAuth()
+  const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [scriptLoaded, setScriptLoaded] = useState(false)
 
-  const handlePay = async () => {
+  useEffect(() => {
+    if (window.PaystackPop) {
+      setScriptLoaded(true)
+      return
+    }
+    const script = document.createElement('script')
+    script.src = 'https://js.paystack.co/v1/inline.js'
+    script.onload = () => setScriptLoaded(true)
+    document.body.appendChild(script)
+    return () => {
+      document.body.removeChild(script)
+    }
+  }, [])
+
+  const handlePay = () => {
     setError(null)
-    const emailPattern = /^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/
-    if (!email.trim() || !emailPattern.test(email.trim())) {
-      setError('Please enter a valid email address')
+    if (!window.PaystackPop) {
+      setError('Payment system is loading. Please try again.')
       return
     }
-    const expiryParts = expiry.split('/')
-    if (expiryParts.length !== 2 || cardNumber.replace(/\s/g, '').length < 16 || cvv.length < 3) {
-      setError('Please check your card details')
-      return
-    }
-    const expMonth = parseInt(expiryParts[0])
-    const expYear = parseInt(expiryParts[1])
-    if (isNaN(expMonth) || isNaN(expYear) || expMonth < 1 || expMonth > 12) {
-      setError('Invalid expiry date')
+    if (!user?.email) {
+      setError('An email is required to process payment. Please add an email in your profile.')
       return
     }
 
-    setProcessing(true)
-    const reference = `BG_${Math.random().toString(36).substring(2, 10).toUpperCase()}`
-
-    try {
-      await api.unlockGuide(guideId, { email: email.trim(), reference })
-      setProcessing(false)
-      onSuccess()
-    } catch {
-      setProcessing(false)
-      setError('Payment failed. Please try again.')
+    const publicKey = import.meta.env.VITE_PAYSTACK_PUBLIC_KEY
+    if (!publicKey) {
+      setError('Payment system not configured. Please contact support.')
+      return
     }
+
+    const reference = `BG_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`
+
+    const handler = window.PaystackPop.setup({
+      key: publicKey,
+      email: user.email,
+      amount: 100000,
+      ref: reference,
+      onClose: () => {
+        setLoading(false)
+      },
+      callback: async (response) => {
+        setLoading(true)
+        try {
+          const result = await api.unlockGuide(guideId, response.reference)
+          syncUnlockedGuides(result.unlockedGuides)
+          onSuccess()
+        } catch (err: any) {
+          try {
+            const msg = JSON.parse(err.message)
+            setError(msg.error || 'Payment verification failed')
+          } catch {
+            setError('Payment verification failed. Please contact support.')
+          }
+        } finally {
+          setLoading(false)
+        }
+      },
+    })
+
+    handler.openIframe()
   }
 
   return (
-    <div className="dialog-overlay" onClick={() => !processing && onClose()}>
+    <div className="dialog-overlay" onClick={() => !loading && onClose()}>
       <div className="dialog" onClick={(e) => e.stopPropagation()}>
         <h3>Paystack</h3>
         <div className="dialog-sub">Unlock &quot;{guideName}&quot; Full Guide</div>
@@ -58,68 +102,28 @@ export function PaymentDialog({ guideName, guideId, onClose, onSuccess }: Paymen
 
         {error && <div className="dialog-error">{error}</div>}
 
-        <div className="form-group">
-          <label>Email Address</label>
-          <input
-            type="email"
-            placeholder="user@example.com"
-            value={email}
-            onChange={(e) => setEmail(e.target.value.slice(0, 50))}
-            disabled={processing}
-          />
-        </div>
-        <div className="form-group">
-          <label>Card Number</label>
-          <input
-            type="text"
-            placeholder="1234 5678 9012 3456"
-            value={cardNumber}
-            onChange={(e) => setCardNumber(e.target.value.slice(0, 19))}
-            disabled={processing}
-          />
-        </div>
-        <div className="form-row">
-          <div className="form-group">
-            <label>MM/YY</label>
-            <input
-              type="text"
-              placeholder="12/26"
-              value={expiry}
-              onChange={(e) => setExpiry(e.target.value.slice(0, 5))}
-              disabled={processing}
-            />
+        {!scriptLoaded ? (
+          <div className="btn-pay" style={{ textAlign: 'center', padding: '16px 0', opacity: 0.6 }}>
+            Loading payment...
           </div>
-          <div className="form-group">
-            <label>CVV</label>
-            <input
-              type="text"
-              placeholder="123"
-              value={cvv}
-              onChange={(e) => setCvv(e.target.value.slice(0, 4))}
-              disabled={processing}
-            />
-          </div>
-        </div>
+        ) : (
+          <button
+            className="btn-pay"
+            onClick={handlePay}
+            disabled={loading}
+          >
+            {loading ? (
+              <span className="btn-processing">
+                <span className="spinner" />
+                Verifying...
+              </span>
+            ) : (
+              <span>Pay ₦1,000</span>
+            )}
+          </button>
+        )}
 
-        <button
-          className="btn-pay"
-          onClick={handlePay}
-          disabled={processing}
-        >
-          {processing ? (
-            <span className="btn-processing">
-              <span className="spinner" />
-              Processing...
-            </span>
-          ) : (
-            <>
-              <Icons.Payment />
-              Pay ₦1,000
-            </>
-          )}
-        </button>
-
-        {!processing && (
+        {!loading && (
           <button className="btn-cancel" onClick={onClose}>
             Cancel
           </button>
@@ -127,4 +131,8 @@ export function PaymentDialog({ guideName, guideId, onClose, onSuccess }: Paymen
       </div>
     </div>
   )
+}
+
+function syncUnlockedGuides(unlockedGuides: string[]) {
+  localStorage.setItem('unlockedGuides', JSON.stringify(unlockedGuides))
 }

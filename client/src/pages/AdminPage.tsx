@@ -1,34 +1,104 @@
 import { useState, useEffect } from 'react'
 import { api } from '../api'
-import { BusinessGuide } from '../data/guides'
-import { Icons } from '../components/Icons'
+import { BusinessGuide, ContentBlock } from '../data/guides'
 import { useAuth } from '../components/AuthContext'
 
 interface GuideForm {
   id: string
   name: string
-  icon: string
   imageUrl: string
   minCapital: string
   color: string
   videoUrl: string
-  lockedContent: string
-  steps: { title: string; content: string }[]
+  freeContent: ContentBlock[]
+  fullContent: ContentBlock[]
 }
 
 const emptyForm: GuideForm = {
-  id: '', name: '', icon: 'restaurant', imageUrl: '', minCapital: '', color: '#E53935',
-  videoUrl: '', lockedContent: '', steps: [{ title: '', content: '' }],
+  id: '', name: '', imageUrl: '', minCapital: '', color: '#E53935',
+  videoUrl: '', freeContent: [], fullContent: [],
 }
 
-const iconOptions = [
-  { value: 'restaurant', label: 'Restaurant' },
-  { value: 'ac_unit', label: 'Frozen' },
-  { value: 'payments', label: 'POS' },
-  { value: 'water_drop', label: 'Water' },
-  { value: 'phone_android', label: 'Phone' },
-  { value: 'flight', label: 'Import' },
-]
+function ContentEditor({
+  blocks,
+  onChange,
+}: {
+  blocks: ContentBlock[]
+  onChange: (blocks: ContentBlock[]) => void
+}) {
+  const updateBlock = (i: number, partial: Partial<ContentBlock>) => {
+    const next = [...blocks]
+    next[i] = { ...next[i], ...partial }
+    onChange(next)
+  }
+
+  const removeBlock = (i: number) => {
+    onChange(blocks.filter((_, j) => j !== i))
+  }
+
+  return (
+    <div className="content-editor">
+      {blocks.map((block, i) => (
+        <div key={i} className="content-editor-row">
+          <select
+            value={block.type}
+            onChange={(e) => updateBlock(i, { type: e.target.value as 'text' | 'image' })}
+          >
+            <option value="text">Text</option>
+            <option value="image">Image</option>
+          </select>
+          {block.type === 'text' ? (
+            <textarea
+              placeholder="Write your content here..."
+              rows={4}
+              value={block.value}
+              onChange={(e) => updateBlock(i, { value: e.target.value })}
+            />
+          ) : (
+            <div className="content-image-input">
+              <input
+                placeholder="https://images.unsplash.com/..."
+                value={block.value}
+                onChange={(e) => updateBlock(i, { value: e.target.value })}
+              />
+              {block.value && (
+                <img
+                  src={block.value}
+                  alt="preview"
+                  onError={(e) => { (e.target as HTMLImageElement).style.border = '2px solid #e53935' }}
+                />
+              )}
+            </div>
+          )}
+          <button
+            className="btn-remove-block"
+            onClick={() => removeBlock(i)}
+          >
+            <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18">
+              <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
+            </svg>
+          </button>
+        </div>
+      ))}
+      <div className="content-editor-actions">
+        <button
+          className="btn-add-block"
+          onClick={() => onChange([...blocks, { type: 'text', value: '' }])}
+        >
+          <span className="btn-icon-img">{'\u2795'}</span>
+          Add Text
+        </button>
+        <button
+          className="btn-add-block"
+          onClick={() => onChange([...blocks, { type: 'image', value: '' }])}
+        >
+          <span className="btn-icon-img">{'\u2795'}</span>
+          Add Image
+        </button>
+      </div>
+    </div>
+  )
+}
 
 export function AdminPage() {
   const { user } = useAuth()
@@ -55,13 +125,12 @@ export function AdminPage() {
     setForm({
       id: guide.id,
       name: guide.name,
-      icon: guide.icon,
       imageUrl: guide.imageUrl || '',
       minCapital: guide.minCapital,
       color: guide.color,
       videoUrl: guide.videoUrl,
-      lockedContent: guide.lockedContent,
-      steps: guide.steps.map((s) => ({ title: s.title, content: s.content })),
+      freeContent: guide.freeContent || [],
+      fullContent: guide.fullContent || [],
     })
     setShowDialog(true)
   }
@@ -70,9 +139,10 @@ export function AdminPage() {
     setSaving(true)
     try {
       const payload = {
-        name: form.name, icon: form.icon, imageUrl: form.imageUrl, minCapital: form.minCapital,
-        color: form.color, videoUrl: form.videoUrl, lockedContent: form.lockedContent,
-        steps: form.steps.filter((s) => s.title.trim()),
+        name: form.name, imageUrl: form.imageUrl, minCapital: form.minCapital,
+        color: form.color, videoUrl: form.videoUrl,
+        freeContent: form.freeContent.filter((b) => b.value.trim()),
+        fullContent: form.fullContent.filter((b) => b.value.trim()),
       }
       if (editingId) {
         await api.updateGuide(editingId, payload)
@@ -107,7 +177,7 @@ export function AdminPage() {
         <div className="admin-header">
           <h1>Manage Guides</h1>
           <button className="btn-add" onClick={openCreate}>
-            <Icons.Add style={{ width: 18, height: 18 }} />
+            <span className="btn-icon-img">{'\u2795'}</span>
             New Guide
           </button>
         </div>
@@ -118,7 +188,7 @@ export function AdminPage() {
               <th>Image</th>
               <th>Name</th>
               <th>Capital</th>
-              <th>Steps</th>
+              <th>Free / Full</th>
               <th style={{ width: 80 }}>Actions</th>
             </tr>
           </thead>
@@ -134,7 +204,7 @@ export function AdminPage() {
                 </td>
                 <td style={{ fontWeight: 600 }}>{g.name}</td>
                 <td>{g.minCapital}</td>
-                <td>{g.steps.length}</td>
+                <td>{g.freeContent?.length || 0} / {g.fullContent?.length || 0}</td>
                 <td>
                   <div className="actions">
                     <button className="btn-icon edit" onClick={() => openEdit(g)} title="Edit">
@@ -157,23 +227,26 @@ export function AdminPage() {
 
       {showDialog && (
         <div className="dialog-overlay" onClick={() => !saving && setShowDialog(false)}>
-          <div className="dialog" style={{ maxWidth: 600 }} onClick={(e) => e.stopPropagation()}>
+          <div className="dialog" style={{ maxWidth: 720 }} onClick={(e) => e.stopPropagation()}>
             <h3>{editingId ? 'Edit Guide' : 'New Guide'}</h3>
-            <div style={{ height: 16 }} />
+            <div style={{ height: 12 }} />
 
             <div className="admin-form">
-              {!editingId && (
-                <div className="form-group">
-                  <label>ID (unique, no spaces)</label>
-                  <input
-                    placeholder="e.g. my-business"
-                    value={form.id}
-                    onChange={(e) => setForm({ ...form, id: e.target.value })}
-                  />
-                </div>
-              )}
 
-              <div className="form-row">
+              <div className="form-section">
+                <div className="form-section-header">Basic Information</div>
+
+                {!editingId && (
+                  <div className="form-group">
+                    <label>ID (unique, no spaces)</label>
+                    <input
+                      placeholder="e.g. my-business"
+                      value={form.id}
+                      onChange={(e) => setForm({ ...form, id: e.target.value })}
+                    />
+                  </div>
+                )}
+
                 <div className="form-group">
                   <label>Name</label>
                   <input
@@ -182,111 +255,78 @@ export function AdminPage() {
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
                   />
                 </div>
-                <div className="form-group">
-                  <label>Icon</label>
-                  <select value={form.icon} onChange={(e) => setForm({ ...form, icon: e.target.value })}>
-                    {iconOptions.map((opt) => (
-                      <option key={opt.value} value={opt.value}>{opt.label}</option>
-                    ))}
-                  </select>
-                </div>
-              </div>
 
-              <div className="form-group">
-                <label>Image URL (Unsplash or similar)</label>
-                <input
-                  placeholder="https://images.unsplash.com/..."
-                  value={form.imageUrl}
-                  onChange={(e) => setForm({ ...form, imageUrl: e.target.value })}
-                />
-                {form.imageUrl && (
-                  <img
-                    src={form.imageUrl}
-                    alt="preview"
-                    style={{ width: '100%', height: 120, borderRadius: 8, objectFit: 'cover', marginTop: 8, background: 'var(--surface-light)' }}
-                    onError={(e) => { (e.target as HTMLImageElement).style.border = '2px solid #e53935' }}
-                  />
-                )}
-              </div>
-
-              <div className="form-row">
                 <div className="form-group">
-                  <label>Min Capital</label>
+                  <label>Image URL</label>
                   <input
-                    placeholder="e.g. ₦100k"
-                    value={form.minCapital}
-                    onChange={(e) => setForm({ ...form, minCapital: e.target.value })}
+                    placeholder="https://images.unsplash.com/..."
+                    value={form.imageUrl}
+                    onChange={(e) => setForm({ ...form, imageUrl: e.target.value })}
                   />
+                  {form.imageUrl && (
+                    <img
+                      src={form.imageUrl}
+                      alt="preview"
+                      className="image-preview"
+                      onError={(e) => { (e.target as HTMLImageElement).style.border = '2px solid #e53935' }}
+                    />
+                  )}
                 </div>
-                <div className="form-group">
-                  <label>Color</label>
-                  <input
-                    type="color"
-                    value={form.color}
-                    onChange={(e) => setForm({ ...form, color: e.target.value })}
-                  />
-                </div>
-              </div>
 
-              <div className="form-group">
-                <label>YouTube Video ID</label>
-                <input
-                  placeholder="e.g. fQTDw8UpQq4"
-                  value={form.videoUrl}
-                  onChange={(e) => setForm({ ...form, videoUrl: e.target.value })}
-                />
-              </div>
-
-              <div className="form-group">
-                <label>Steps</label>
-                <div className="steps-editor">
-                  {form.steps.map((step, i) => (
-                    <div key={i} className="step-editor-row">
+                <div className="form-row">
+                  <div className="form-group">
+                    <label>Min Capital</label>
+                    <input
+                      placeholder="e.g. ₦100k"
+                      value={form.minCapital}
+                      onChange={(e) => setForm({ ...form, minCapital: e.target.value })}
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label>Accent Color</label>
+                    <div className="color-input-wrapper">
                       <input
-                        placeholder="Title"
-                        value={step.title}
-                        onChange={(e) => {
-                          const s = [...form.steps]
-                          s[i].title = e.target.value
-                          setForm({ ...form, steps: s })
-                        }}
+                        type="color"
+                        value={form.color}
+                        onChange={(e) => setForm({ ...form, color: e.target.value })}
                       />
-                      <textarea
-                        placeholder="Content"
-                        value={step.content}
-                        onChange={(e) => {
-                          const s = [...form.steps]
-                          s[i].content = e.target.value
-                          setForm({ ...form, steps: s })
-                        }}
-                      />
-                      <button
-                        className="btn-remove-step"
-                        onClick={() => setForm({ ...form, steps: form.steps.filter((_, j) => j !== i) })}
-                        disabled={form.steps.length <= 1}
-                      >
-                        <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18">
-                          <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
-                        </svg>
-                      </button>
+                      <span className="color-value">{form.color}</span>
                     </div>
-                  ))}
-                  <button className="btn-add-step" onClick={() => setForm({ ...form, steps: [...form.steps, { title: '', content: '' }] })}>
-                    <Icons.Add style={{ width: 16, height: 16 }} />
-                    Add Step
-                  </button>
+                  </div>
                 </div>
               </div>
 
-              <div className="form-group">
-                <label>Locked Content</label>
-                <textarea
-                  rows={4}
-                  placeholder="Items available after payment..."
-                  value={form.lockedContent}
-                  onChange={(e) => setForm({ ...form, lockedContent: e.target.value })}
+              <div className="form-section">
+                <div className="form-section-header">Media</div>
+
+                <div className="form-group">
+                  <label>YouTube Video ID</label>
+                  <input
+                    placeholder="e.g. fQTDw8UpQq4"
+                    value={form.videoUrl}
+                    onChange={(e) => setForm({ ...form, videoUrl: e.target.value })}
+                  />
+                </div>
+              </div>
+
+              <div className="form-section">
+                <div className="form-section-header">Free Content</div>
+                <div className="form-section-desc">Visible to everyone before unlocking.</div>
+                <ContentEditor
+                  blocks={form.freeContent}
+                  onChange={(blocks) => setForm({ ...form, freeContent: blocks })}
                 />
               </div>
+
+              <div className="form-section">
+                <div className="form-section-header">Full Content</div>
+                <div className="form-section-desc">Visible only after users unlock the guide.</div>
+                <ContentEditor
+                  blocks={form.fullContent}
+                  onChange={(blocks) => setForm({ ...form, fullContent: blocks })}
+                />
+              </div>
+
             </div>
 
             <div className="dialog-actions">
