@@ -10,7 +10,7 @@ interface AuthUser {
   unlockedGuides: string[]
 }
 
-const BASE = '/api'
+const BASE = import.meta.env.VITE_API_URL || '/api'
 
 function authHeaders(): HeadersInit {
   const token = localStorage.getItem('token')
