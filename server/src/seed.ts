@@ -1,9 +1,10 @@
+import 'dotenv/config'
 import mongoose from 'mongoose'
 import { Guide } from './models/Guide'
 import { QaItem } from './models/QaItem'
 import { User } from './models/User'
 
-const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/bizguides'
+const MONGODB_URI = process.env.MONGO_URI || 'mongodb://localhost:27017/bizguides'
 
 const guidesData = [
   {

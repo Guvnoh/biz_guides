@@ -38,9 +38,9 @@ export function HomePage() {
             </button>
           </div>
           <div className="hero-stats">
-            <div className="hero-stat"><span>6</span> Business Guides</div>
+            <div className="hero-stat"><span>100+</span> Business Guides</div>
             <div className="hero-stat-divider" />
-            <div className="hero-stat"><span>From {'₦'}{(minGuidePrice / 100).toLocaleString()}</span> Per Guide</div>
+            <div className="hero-stat"><span> Affordable pricing</span> As low as {'₦'}{(minGuidePrice / 100).toLocaleString()}</div>
             <div className="hero-stat-divider" />
             <div className="hero-stat"><span>100%</span> Actionable</div>
           </div>

@@ -71,7 +71,7 @@ export function LoginPage() {
           </form>
 
           <div className="auth-footer">
-            Don&apos;t have an account? <Link to="/signup">Create one</Link>
+            Don't have an account? <Link to="/signup">Signup</Link>
           </div>
         </div>
       </div>

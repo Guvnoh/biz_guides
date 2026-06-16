@@ -8,7 +8,7 @@ import authRouter from './routes/auth'
 
 const app = express()
 const PORT = process.env.PORT || 3001
-const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/bizguides'
+const MONGODB_URI = process.env.MONGO_URI || 'mongodb://localhost:27017/bizguides'
 
 app.use(cors())
 app.use(express.json())
