@@ -11,7 +11,9 @@ interface AuthUser {
 }
 
 const raw = import.meta.env.VITE_API_URL
-const BASE = raw && !raw.startsWith('http') ? `https://${raw}` : (raw || '/api')
+const BASE = raw
+  ? `${raw.startsWith('http') ? '' : 'https://'}${raw.replace(/\/+$/, '')}/api`
+  : '/api'
 
 function authHeaders(): HeadersInit {
   const token = localStorage.getItem('token')
