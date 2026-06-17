@@ -43,9 +43,10 @@ function ContentEditor({
         <div key={i} className="content-editor-row">
           <select
             value={block.type}
-            onChange={(e) => updateBlock(i, { type: e.target.value as 'text' | 'image' | 'video' })}
+            onChange={(e) => updateBlock(i, { type: e.target.value as 'text' | 'image' | 'video' | 'heading' })}
           >
             <option value="text">Text</option>
+            <option value="heading">Heading</option>
             <option value="image">Image</option>
             <option value="video">Video</option>
           </select>
@@ -53,6 +54,12 @@ function ContentEditor({
             <textarea
               placeholder="Write your content here..."
               rows={4}
+              value={block.value}
+              onChange={(e) => updateBlock(i, { value: e.target.value })}
+            />
+          ) : block.type === 'heading' ? (
+            <input
+              placeholder="Enter heading text..."
               value={block.value}
               onChange={(e) => updateBlock(i, { value: e.target.value })}
             />

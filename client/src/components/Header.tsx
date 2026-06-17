@@ -1,4 +1,5 @@
 import { useLocation, useNavigate } from 'react-router-dom'
+import { useRef, useEffect } from 'react'
 import { useAuth } from './AuthContext'
 
 const navIcons: Record<string, string> = {
@@ -17,6 +18,51 @@ export function Header() {
   const location = useLocation()
   const navigate = useNavigate()
   const { user } = useAuth()
+  const textRef = useRef<HTMLDivElement>(null)
+  const barRef = useRef<HTMLDivElement>(null)
+  const posRef = useRef(0)
+  const dirRef = useRef(-1)
+  const pausedRef = useRef(false)
+  const pauseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const frameRef = useRef(0)
+
+  const visibleNavItems = user ? navItems : navItems.filter((item) => item.path !== '/qa')
+
+  useEffect(() => {
+    if (user || !textRef.current || !barRef.current) return
+    const text = textRef.current
+    const bar = barRef.current
+    posRef.current = bar.clientWidth
+    dirRef.current = -1
+    pausedRef.current = false
+    text.style.transform = `translateX(${posRef.current}px)`
+
+    const step = () => {
+      if (!pausedRef.current) {
+        posRef.current += dirRef.current * 0.8
+        const textWidth = text.scrollWidth
+        const barWidth = bar.clientWidth
+        if (dirRef.current === -1 && posRef.current <= 0) {
+          posRef.current = 0
+          dirRef.current = 1
+          pausedRef.current = true
+          pauseTimerRef.current = setTimeout(() => { pausedRef.current = false }, 1000)
+        } else if (dirRef.current === 1 && posRef.current + textWidth >= barWidth) {
+          posRef.current = barWidth - textWidth
+          dirRef.current = -1
+          pausedRef.current = true
+          pauseTimerRef.current = setTimeout(() => { pausedRef.current = false }, 1000)
+        }
+        text.style.transform = `translateX(${posRef.current}px)`
+      }
+      frameRef.current = requestAnimationFrame(step)
+    }
+    frameRef.current = requestAnimationFrame(step)
+    return () => {
+      cancelAnimationFrame(frameRef.current)
+      if (pauseTimerRef.current) clearTimeout(pauseTimerRef.current)
+    }
+  }, [user])
 
   return (
     <header className="site-header">
@@ -29,7 +75,7 @@ export function Header() {
           </div>
         </div>
         <nav className="header-nav">
-          {navItems.map((item) => {
+          {visibleNavItems.map((item) => {
             const active = location.pathname === item.path
             return (
               <button
@@ -70,6 +116,13 @@ export function Header() {
         </nav>
       </div>
 
+      {!user && (
+        <div className="announcement-bar" ref={barRef} onClick={() => navigate('/signup')}>
+          <div className="announcement-text" ref={textRef}>
+            Sign up today to win a free guide!
+          </div>
+        </div>
+      )}
     </header>
   )
 }

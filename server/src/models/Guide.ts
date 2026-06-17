@@ -1,7 +1,7 @@
 import mongoose, { Schema, Document } from 'mongoose'
 
 export interface ContentBlock {
-  type: 'text' | 'image' | 'video'
+  type: 'text' | 'image' | 'video' | 'heading'
   value: string
 }
 
@@ -19,7 +19,7 @@ export interface IGuide extends Document {
 }
 
 const ContentBlockSchema = new Schema<ContentBlock>({
-  type: { type: String, enum: ['text', 'image', 'video'], required: true },
+  type: { type: String, enum: ['text', 'image', 'video', 'heading'], required: true },
   value: { type: String, required: true },
 }, { _id: false })
 

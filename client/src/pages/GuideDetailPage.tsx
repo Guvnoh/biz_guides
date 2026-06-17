@@ -9,6 +9,9 @@ import { onImageError } from '../utils/images'
 
 function renderContent(blocks: ContentBlock[]) {
   return blocks.map((block, i) => {
+    if (block.type === 'heading') {
+      return <h3 key={i} className="content-heading">{block.value}</h3>
+    }
     if (block.type === 'image') {
       return (
         <img
@@ -150,65 +153,72 @@ export function GuideDetailPage() {
             </div>
 
             <div className="interaction-section">
-              <div className="interaction-grid">
-                <div className="interaction-card">
-                  <h4>
-                    <span className="section-icon">{'💬'}</span>
-                    Ask a Question
-                  </h4>
-                  <textarea
-                    placeholder={`Ask a question about ${guide.name}...`}
-                    value={qaText}
-                    onChange={(e) => setQaText(e.target.value)}
-                    disabled={qaSubmitted}
-                  />
-                  {qaError && <div className="field-error">{qaError}</div>}
-                  {qaSubmitted ? (
-                    <div className="rating-submitted">Question submitted!</div>
-                  ) : (
-                    <button
-                      className="btn-submit"
-                      disabled={!qaText.trim()}
-                      onClick={handleSubmitQuestion}
-                    >
-                      Submit Question
-                    </button>
-                  )}
-                </div>
-
-                <div className="interaction-card">
-                  <h4>
-                    <span className="section-icon">{'⭐'}</span>
-                    Rate this guide
-                  </h4>
-                  <div className="stars">
-                    {[1, 2, 3, 4, 5].map((i) => (
+              {user ? (
+                <div className="interaction-grid">
+                  <div className="interaction-card">
+                    <h4>
+                      <span className="section-icon">{'💬'}</span>
+                      Ask a Question
+                    </h4>
+                    <textarea
+                      placeholder={`Ask a question about ${guide.name}...`}
+                      value={qaText}
+                      onChange={(e) => setQaText(e.target.value)}
+                      disabled={qaSubmitted}
+                    />
+                    {qaError && <div className="field-error">{qaError}</div>}
+                    {qaSubmitted ? (
+                      <div className="rating-submitted">Question submitted!</div>
+                    ) : (
                       <button
-                        key={i}
-                        className={i <= rating ? 'active' : ''}
-                        onClick={() => setRating(i)}
-                        disabled={submittedRating > 0}
+                        className="btn-submit"
+                        disabled={!qaText.trim()}
+                        onClick={handleSubmitQuestion}
                       >
-                        {i <= rating ? '★' : '☆'}
+                        Submit Question
                       </button>
-                    ))}
+                    )}
                   </div>
-                  {ratingError && <div className="field-error">{ratingError}</div>}
-                  {submittedRating === 0 ? (
-                    <button
-                      className="btn-rate"
-                      disabled={rating === 0}
-                      onClick={handleSubmitRating}
-                    >
-                      Submit Rating
-                    </button>
-                  ) : (
-                    <div className="rating-submitted">
-                      You rated this guide {submittedRating}/5
+
+                  <div className="interaction-card">
+                    <h4>
+                      <span className="section-icon">{'⭐'}</span>
+                      Rate this guide
+                    </h4>
+                    <div className="stars">
+                      {[1, 2, 3, 4, 5].map((i) => (
+                        <button
+                          key={i}
+                          className={i <= rating ? 'active' : ''}
+                          onClick={() => setRating(i)}
+                          disabled={submittedRating > 0}
+                        >
+                          {i <= rating ? '★' : '☆'}
+                        </button>
+                      ))}
                     </div>
-                  )}
+                    {ratingError && <div className="field-error">{ratingError}</div>}
+                    {submittedRating === 0 ? (
+                      <button
+                        className="btn-rate"
+                        disabled={rating === 0}
+                        onClick={handleSubmitRating}
+                      >
+                        Submit Rating
+                      </button>
+                    ) : (
+                      <div className="rating-submitted">
+                        You rated this guide {submittedRating}/5
+                      </div>
+                    )}
+                  </div>
                 </div>
-              </div>
+              ) : (
+                <div className="interaction-signin">
+                  <p>Sign in to ask questions and rate this guide</p>
+                  <button className="btn-auth" onClick={() => navigate('/login')}>Sign In</button>
+                </div>
+              )}
             </div>
           </div>
 

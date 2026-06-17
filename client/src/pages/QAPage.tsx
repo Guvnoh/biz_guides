@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { api } from '../api'
 import { QaItem } from '../data/guides'
 import { useAuth } from '../components/AuthContext'
 
 export function QAPage() {
   const { user } = useAuth()
+  const navigate = useNavigate()
   const [items, setItems] = useState<QaItem[]>([])
   const [loading, setLoading] = useState(true)
   const [showDialog, setShowDialog] = useState(false)
@@ -14,6 +16,14 @@ export function QAPage() {
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
 
+  useEffect(() => {
+    if (!user) {
+      navigate('/login', { replace: true })
+      return
+    }
+    loadItems()
+  }, [user, navigate])
+
   const loadItems = async () => {
     try {
       setItems(await api.getQaItems())
@@ -21,8 +31,6 @@ export function QAPage() {
       setLoading(false)
     }
   }
-
-  useEffect(() => { loadItems() }, [])
 
   const handleSubmitQuestion = async () => {
     if (!newQuestion.trim()) return
@@ -75,10 +83,14 @@ export function QAPage() {
           <h1>Ask Sellers Anything</h1>
           <p>Get answers from real business owners and our community.</p>
         </div>
-        <button className="btn-ask" onClick={() => setShowDialog(true)}>
-          <span className="btn-icon-img">{'➕'}</span>
-          Ask Question
-        </button>
+        {user ? (
+          <button className="btn-ask" onClick={() => setShowDialog(true)}>
+            <span className="btn-icon-img">{'➕'}</span>
+            Ask Question
+          </button>
+        ) : (
+          <div className="qa-signin-prompt">Sign in to ask a question</div>
+        )}
       </div>
 
       {error && (
@@ -105,33 +117,37 @@ export function QAPage() {
                 <div key={i} className="qa-reply">{reply}</div>
               ))}
 
-              {showReplyFor === item.qaId ? (
-                <div className="reply-input-area">
-                  <textarea
-                    placeholder="Write a reply..."
-                    value={replyTexts[item.qaId] || ''}
-                    onChange={(e) => setReplyTexts({ ...replyTexts, [item.qaId]: e.target.value })}
-                    disabled={submitting}
-                  />
-                  <div className="reply-actions">
-                    <button className="btn-cancel" onClick={() => { setShowReplyFor(null); setReplyTexts({ ...replyTexts, [item.qaId]: '' }) }}>
-                      Cancel
-                    </button>
-                    <button
-                      className="btn-submit"
-                      style={{ width: 'auto', padding: '0 20px', height: 36, marginTop: 0 }}
-                      disabled={!replyTexts[item.qaId]?.trim() || submitting}
-                      onClick={() => handleSubmitReply(item.qaId)}
-                    >
-                      Reply
-                    </button>
+              {user ? (
+                showReplyFor === item.qaId ? (
+                  <div className="reply-input-area">
+                    <textarea
+                      placeholder="Write a reply..."
+                      value={replyTexts[item.qaId] || ''}
+                      onChange={(e) => setReplyTexts({ ...replyTexts, [item.qaId]: e.target.value })}
+                      disabled={submitting}
+                    />
+                    <div className="reply-actions">
+                      <button className="btn-cancel" onClick={() => { setShowReplyFor(null); setReplyTexts({ ...replyTexts, [item.qaId]: '' }) }}>
+                        Cancel
+                      </button>
+                      <button
+                        className="btn-submit"
+                        style={{ width: 'auto', padding: '0 20px', height: 36, marginTop: 0 }}
+                        disabled={!replyTexts[item.qaId]?.trim() || submitting}
+                        onClick={() => handleSubmitReply(item.qaId)}
+                      >
+                        Reply
+                      </button>
+                    </div>
                   </div>
-                </div>
+                ) : (
+                  <button className="btn-reply" onClick={() => setShowReplyFor(item.qaId)}>
+                    <span className="btn-icon-img">{'↩️'}</span>
+                    Reply
+                  </button>
+                )
               ) : (
-                <button className="btn-reply" onClick={() => setShowReplyFor(item.qaId)}>
-                  <span className="btn-icon-img">{'↩️'}</span>
-                  Reply
-                </button>
+                <div className="qa-signin-prompt" style={{ marginTop: 8 }}>Sign in to reply</div>
               )}
             </div>
           ))

@@ -54,10 +54,10 @@ function AppContent() {
             <a href="/profile">Profile</a>
           </div>
           <div className="footer-col">
-            <h4>Support</h4>
-            <a href="mailto:hello@bizguides.ng">Contact Us</a>
-            <a href="#">Privacy Policy</a>
-            <a href="#">Terms of Service</a>
+            <h4>Contact Us</h4>
+            <a href="https://wa.me/2347068386140" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+            <a href="tel:+2347068386140">Phone</a>
+            <a href="mailto:hello@bizguides.ng">Email</a>
           </div>
         </div>
         <div className="footer-bottom">

@@ -1,5 +1,5 @@
 export interface ContentBlock {
-  type: 'text' | 'image' | 'video'
+  type: 'text' | 'image' | 'video' | 'heading'
   value: string
 }
 

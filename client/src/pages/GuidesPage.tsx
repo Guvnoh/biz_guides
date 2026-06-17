@@ -58,19 +58,12 @@ export function GuidesPage() {
                       onError={onImageError}
                     />
                     <div className="card-image-overlay" />
-                    <div className="card-badge">{guide.minCapital}</div>
                   </div>
                   <div className="card-body">
                     <h3>{guide.name}</h3>
                     <div className="card-desc">
                       Step-by-step guide to launch your {guide.name.toLowerCase()} business.
                     </div>
-                  </div>
-                  <div className="card-footer">
-                    <span>
-                      {'📖'} Step-by-step guide
-                    </span>
-                    <span className="card-arrow">{'➡️'}</span>
                   </div>
                 </div>
               ))}

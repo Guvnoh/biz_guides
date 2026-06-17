@@ -12,9 +12,11 @@ export function MobileTabBar() {
   const navigate = useNavigate()
   const { user } = useAuth()
 
+  const visibleTabs = user ? tabs : tabs.filter((tab) => tab.path !== '/qa')
+
   return (
     <div className="mobile-tab-bar">
-      {tabs.map((tab) => {
+      {visibleTabs.map((tab) => {
         const active = location.pathname === tab.path
         return (
           <button

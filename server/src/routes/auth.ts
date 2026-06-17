@@ -10,55 +10,11 @@ function pickRandom<T>(arr: T[]): T {
   return arr[Math.floor(Math.random() * arr.length)]
 }
 
-router.post('/send-otp', async (req: Request, res: Response) => {
-  try {
-    const { phone } = req.body
-    if (!phone?.trim()) {
-      res.status(400).json({ error: 'Phone number is required' })
-      return
-    }
-
-    const existing = await User.findOne({ phone: phone.trim() })
-    if (existing) {
-      if (existing.name && existing.password) {
-        res.status(409).json({ error: 'Phone number already registered. Please login.' })
-        return
-      }
-      const otp = Math.floor(100000 + Math.random() * 900000).toString()
-      const otpExpires = new Date(Date.now() + 10 * 60 * 1000)
-      existing.otp = otp
-      existing.otpExpires = otpExpires
-      await existing.save()
-      console.log(`[OTP] ${phone}: ${otp}`)
-      res.json({ success: true, message: 'OTP sent to your phone' })
-      return
-    }
-
-    const otp = Math.floor(100000 + Math.random() * 900000).toString()
-    const otpExpires = new Date(Date.now() + 10 * 60 * 1000)
-
-    const user = new User({
-      phone: phone.trim(),
-      otp,
-      otpExpires,
-      name: '',
-      password: '',
-    })
-    await user.save()
-
-    console.log(`[OTP] ${phone}: ${otp}`)
-
-    res.json({ success: true, message: 'OTP sent to your phone' })
-  } catch (err) {
-    res.status(500).json({ error: 'Failed to send OTP' })
-  }
-})
-
 router.post('/signup', async (req: Request, res: Response) => {
   try {
-    const { name, phone, email, password, otp } = req.body
-    if (!name?.trim() || !phone?.trim() || !password?.trim() || !otp?.trim()) {
-      res.status(400).json({ error: 'Name, phone, password, and OTP are required' })
+    const { name, phone, email, password } = req.body
+    if (!name?.trim() || !phone?.trim() || !password?.trim()) {
+      res.status(400).json({ error: 'Name, phone, and password are required' })
       return
     }
     if (password.length < 6) {
@@ -66,33 +22,26 @@ router.post('/signup', async (req: Request, res: Response) => {
       return
     }
 
-    const user = await User.findOne({ phone: phone.trim() })
-    if (!user) {
-      res.status(400).json({ error: 'No OTP request found. Please request OTP first.' })
-      return
-    }
-    if (user.otp !== otp.trim()) {
-      res.status(400).json({ error: 'Invalid OTP' })
-      return
-    }
-    if (!user.otpExpires || user.otpExpires < new Date()) {
-      res.status(400).json({ error: 'OTP has expired. Please request a new one.' })
+    const existing = await User.findOne({ phone: phone.trim() })
+    if (existing) {
+      res.status(409).json({ error: 'Phone number already registered. Please login.' })
       return
     }
 
     if (email?.trim()) {
-      const emailUser = await User.findOne({ email: email.toLowerCase().trim(), _id: { $ne: user._id } })
+      const emailUser = await User.findOne({ email: email.toLowerCase().trim() })
       if (emailUser) {
         res.status(409).json({ error: 'Email already registered' })
         return
       }
     }
 
-    user.name = name.trim()
-    user.password = password
-    if (email?.trim()) user.email = email.toLowerCase().trim()
-    user.otp = undefined
-    user.otpExpires = undefined
+    const user = new User({
+      name: name.trim(),
+      phone: phone.trim(),
+      ...(email?.trim() ? { email: email.toLowerCase().trim() } : {}),
+      password,
+    })
     await user.save()
 
     const token = jwt.sign(

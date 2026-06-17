@@ -68,13 +68,9 @@ export const api = {
     }),
 
   // Auth
-  sendOtp: (phone: string) =>
-    fetchJSON<{ success: boolean; message: string }>(
-      '/auth/send-otp', { method: 'POST', body: JSON.stringify({ phone }) },
-    ),
-  signup: (name: string, phone: string, password: string, otp: string, email?: string) =>
+  signup: (name: string, phone: string, email: string | undefined, password: string) =>
     fetchJSON<{ token: string; user: AuthUser }>(
-      '/auth/signup', { method: 'POST', body: JSON.stringify({ name, phone, password, otp, email }) },
+      '/auth/signup', { method: 'POST', body: JSON.stringify({ name, phone, email, password }) },
     ),
   login: (email: string, password: string) =>
     fetchJSON<{ token: string; user: AuthUser }>(

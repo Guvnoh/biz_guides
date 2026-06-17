@@ -86,6 +86,24 @@ input, textarea {
   z-index: 100;
 }
 
+.announcement-bar {
+  background: var(--green-dark);
+  overflow: hidden;
+  cursor: pointer;
+  height: 32px;
+  display: flex;
+  align-items: center;
+}
+
+.announcement-text {
+  display: inline-block;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+  will-change: transform;
+}
+
 .header-inner {
   max-width: 1200px;
   margin: 0 auto;
@@ -190,26 +208,11 @@ input, textarea {
 /* ============ HERO ============ */
 .hero {
   position: relative;
-  min-height: 88vh;
+  min-height: 30vh;
   display: flex;
   align-items: center;
   overflow: hidden;
   background: var(--bg);
-}
-
-.hero-bg-image {
-  position: absolute;
-  inset: 0;
-  background-image: url('https://images.unsplash.com/photo-1534452203293-494d7ddbf7e0?w=1800&fit=crop&q=80');
-  background-size: cover;
-  background-position: center 30%;
-  opacity: 0.35;
-}
-
-.hero-overlay {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(135deg, rgba(13,13,13,0.92) 0%, rgba(0,100,55,0.4) 60%, rgba(13,13,13,0.85) 100%);
 }
 
 .hero-content {
@@ -217,61 +220,46 @@ input, textarea {
   z-index: 2;
   max-width: 1200px;
   margin: 0 auto;
-  padding: 120px 24px 80px;
+  padding: 80px 24px 60px;
   width: 100%;
-}
-
-.hero-eyebrow {
-  display: inline-flex;
-  background: rgba(255,215,0,0.15);
-  border: 1px solid rgba(255,215,0,0.4);
-  color: var(--gold);
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.5px;
-  padding: 8px 16px;
-  border-radius: 100px;
-  margin-bottom: 28px;
 }
 
 .hero-content h1 {
   font-family: 'Sora', sans-serif;
-  font-size: clamp(44px, 7vw, 80px);
+  font-size: clamp(36px, 5vw, 60px);
   font-weight: 800;
-  color: #fff;
-  letter-spacing: -2px;
-  line-height: 1.05;
-  margin-bottom: 20px;
-  max-width: 700px;
+  color: var(--text-primary);
+  letter-spacing: -1.5px;
+  line-height: 1.1;
+  margin-bottom: 12px;
+  max-width: 640px;
 }
 
 .hero-accent {
-  color: var(--gold);
-  display: block;
+  color: var(--green);
 }
 
 .hero-content p {
-  font-size: 18px;
-  color: rgba(255,255,255,0.72);
-  max-width: 520px;
-  line-height: 1.65;
-  margin-bottom: 36px;
+  font-size: 16px;
+  color: var(--text-muted);
+  max-width: 500px;
+  line-height: 1.6;
+  margin-bottom: 28px;
 }
 
 .hero-actions {
   display: flex;
   gap: 12px;
   flex-wrap: wrap;
-  margin-bottom: 48px;
 }
 
 .hero-cta-primary {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 16px 32px;
-  background: var(--gold);
-  color: #111;
+  padding: 14px 28px;
+  background: var(--green);
+  color: #fff;
   font-size: 15px;
   font-weight: 700;
   border-radius: var(--radius-md);
@@ -279,59 +267,22 @@ input, textarea {
 }
 
 .hero-cta-primary:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 32px rgba(255,215,0,0.35);
-}
-
-.hero-cta-secondary {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 16px 28px;
-  background: rgba(255,255,255,0.1);
-  color: #fff;
-  border: 1px solid rgba(255,255,255,0.2);
-  backdrop-filter: blur(8px);
-  border-radius: var(--radius-md);
-  font-size: 15px;
-  font-weight: 600;
-  transition: all 0.25s;
-}
-
-.hero-cta-secondary:hover {
-  background: rgba(255,255,255,0.18);
-}
-
-.hero-stats {
-  display: flex;
-  gap: 20px;
-  color: rgba(255,255,255,0.6);
-  font-size: 13px;
-  font-weight: 500;
-}
-
-.hero-stat span {
-  display: block;
-  color: #fff;
-  font-family: 'Sora', sans-serif;
-  font-size: 22px;
-  font-weight: 700;
-}
-
-.hero-stat-divider {
-  width: 1px;
-  height: 36px;
-  background: rgba(255,255,255,0.15);
+  background: var(--green-dark);
 }
 
 @media (max-width: 768px) {
+  .hero {
+    min-height: 25vh;
+  }
   .hero-content {
-    padding: 90px 20px 60px;
+    padding: 40px 20px 30px;
+  }
+  .hero-content h1 {
+    font-size: clamp(28px, 8vw, 36px);
   }
   .hero-actions {
     flex-direction: column;
   }
-  .hero-actions a,
   .hero-actions button {
     width: 100%;
   }
@@ -523,53 +474,6 @@ input, textarea {
 }
 
 /* ============ PICK CARD ============ */
-.pick-card {
-  display: flex;
-  gap: 20px;
-  background: var(--card-bg);
-  border: 1px solid var(--border);
-  border-left: 4px solid var(--green);
-  border-radius: var(--radius-lg);
-  padding: 20px;
-  cursor: pointer;
-  box-shadow: var(--shadow-sm);
-  transition: box-shadow 0.25s;
-  margin-bottom: 40px;
-}
-
-.pick-card:hover {
-  box-shadow: var(--shadow-md);
-}
-
-.pick-image {
-  width: 72px;
-  height: 72px;
-  border-radius: var(--radius-md);
-  object-fit: cover;
-  flex-shrink: 0;
-  background: #F5F5F5;
-}
-
-.pick-label {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-  color: var(--green);
-}
-
-.pick-name {
-  font-family: 'Sora', sans-serif;
-  font-size: 17px;
-  font-weight: 700;
-  color: var(--text-primary);
-}
-
-.pick-capital {
-  font-size: 13px;
-  color: var(--text-muted);
-}
-
 /* ============ GUIDES LIST PAGE ============ */
 .guides-list-hero {
   position: relative;
@@ -836,6 +740,17 @@ input, textarea {
   line-height: 1.8;
   color: var(--text-secondary);
   margin-bottom: 16px;
+}
+
+.content-heading {
+  font-family: 'Sora', sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 32px 0 12px;
+  padding-left: 16px;
+  border-left: 4px solid var(--green);
+  line-height: 1.3;
 }
 
 .content-video {
@@ -1503,6 +1418,12 @@ input, textarea {
   color: #fff;
 }
 
+.qa-signin-prompt {
+  font-size: 14px;
+  color: var(--text-muted);
+  padding: 12px 0;
+}
+
 .qa-list {
   padding: 24px 0 64px;
 }
@@ -1629,6 +1550,26 @@ input, textarea {
   margin-top: 32px;
   padding-top: 32px;
   border-top: 1px solid var(--border);
+}
+
+.interaction-signin {
+  text-align: center;
+  padding: 32px;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.interaction-signin p {
+  font-size: 15px;
+  color: var(--text-muted);
+  margin-bottom: 16px;
+}
+
+.interaction-signin .btn-auth {
+  display: inline-block;
+  width: auto;
+  padding: 10px 32px;
 }
 
 .interaction-grid {
@@ -2489,34 +2430,6 @@ input, textarea {
 }
 
 /* ============ OTP ============ */
-.otp-row {
-  display: flex;
-  gap: 8px;
-}
-
-.otp-row input {
-  flex: 1;
-}
-
-.btn-resent-otp {
-  height: 44px;
-  padding: 0 16px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--card-bg);
-  color: var(--text-primary);
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: border-color 0.2s, background 0.2s;
-}
-
-.btn-resent-otp:hover {
-  border-color: var(--gold);
-  background: var(--gold-light);
-}
-
 /* ============ CONFIRM DIALOG ============ */
 .confirm-dialog {
   max-width: 380px;

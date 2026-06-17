@@ -15,7 +15,7 @@ interface AuthContextType {
   user: User | null
   loading: boolean
   login: (email: string, password: string) => Promise<void>
-  signup: (name: string, phone: string, password: string, otp: string, email?: string) => Promise<void>
+  signup: (name: string, phone: string, email: string | undefined, password: string) => Promise<void>
   logout: () => void
   setUser: React.Dispatch<React.SetStateAction<User | null>>
 }
@@ -52,8 +52,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(res.user)
   }
 
-  const signup = async (name: string, phone: string, password: string, otp: string, email?: string) => {
-    const res = await api.signup(name, phone, password, otp, email)
+  const signup = async (name: string, phone: string, email: string | undefined, password: string) => {
+    const res = await api.signup(name, phone, email, password)
     localStorage.setItem('token', res.token)
     syncUnlockedGuides(res.user.unlockedGuides)
     setUser(res.user)
