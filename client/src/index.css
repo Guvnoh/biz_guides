@@ -341,6 +341,65 @@ input, textarea {
   }
 }
 
+/* ============ PICK CARD ============ */
+.pick-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--green);
+  border-radius: var(--radius-lg);
+  padding: 16px 20px;
+  margin-top: 24px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow 0.25s;
+}
+
+.pick-card:hover {
+  box-shadow: var(--shadow-md);
+}
+
+.pick-image {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-md);
+  object-fit: cover;
+  flex-shrink: 0;
+  background: #F5F5F5;
+}
+
+.pick-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.pick-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--green);
+  margin-bottom: 2px;
+}
+
+.pick-name {
+  font-family: 'Sora', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pick-arrow {
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
 /* ============ SECTION ============ */
 .section {
   padding: 80px 0;
@@ -475,45 +534,67 @@ input, textarea {
 
 /* ============ PICK CARD ============ */
 /* ============ GUIDES LIST PAGE ============ */
-.guides-list-hero {
-  position: relative;
-  background: var(--bg);
-  padding: 80px 24px 60px;
-  text-align: center;
-  overflow: hidden;
+.all-guides-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 40px 0 0;
+  flex-wrap: wrap;
 }
 
-.guides-list-hero-bg {
-  position: absolute;
-  inset: 0;
-  background-image: url('https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=1400&fit=crop&q=70');
-  background-size: cover;
-  background-position: center;
-  opacity: 0.2;
-}
-
-.guides-list-hero-content {
-  position: relative;
-  z-index: 2;
-}
-
-.guides-list-hero h1 {
+.all-guides-header h1 {
   font-family: 'Sora', sans-serif;
-  font-size: 42px;
+  font-size: 32px;
   font-weight: 800;
-  color: #fff;
+  color: var(--text-primary);
   letter-spacing: -1px;
 }
 
-.guides-list-hero p {
-  font-size: 16px;
-  color: rgba(255,255,255,0.65);
-  max-width: 460px;
-  margin: 8px auto 0;
+.search-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
 }
 
-.guides-list-hero .section-eyebrow {
-  color: var(--gold);
+.search-icon {
+  position: absolute;
+  left: 14px;
+  color: var(--text-muted);
+  pointer-events: none;
+  flex-shrink: 0;
+}
+
+.search-wrapper input {
+  width: 260px;
+  height: 44px;
+  padding: 0 16px 0 42px;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  font-size: 14px;
+  color: var(--text-primary);
+  background: var(--card-bg);
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.search-wrapper input::placeholder {
+  color: var(--text-muted);
+}
+
+.search-wrapper input:focus {
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px rgba(0,135,81,0.1);
+}
+
+@media (max-width: 600px) {
+  .all-guides-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .search-wrapper input {
+    width: 100%;
+  }
 }
 
 /* ============ GUIDE DETAIL ============ */

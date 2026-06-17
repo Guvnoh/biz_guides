@@ -20,24 +20,24 @@ export function GuidesPage() {
 
   return (
     <>
-      <div className="guides-list-hero">
-        <div className="guides-list-hero-bg" />
-        <div className="guides-list-hero-content">
-          <span className="section-eyebrow">All Guides</span>
-          <h1>Business Guides</h1>
-          <p>Choose a business and follow our step-by-step playbook to get started.</p>
-        </div>
-      </div>
-
       <div className="page-container">
+        <div className="all-guides-header">
+          <h1>All Guides</h1>
+          <div className="search-wrapper">
+            <svg className="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <input
+              type="text"
+              placeholder="Search guides..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </div>
+        </div>
+
         <section className="section" style={{ paddingTop: 24 }}>
-          <input
-            type="text"
-            className="search-input"
-            placeholder="Search guides..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
 
           {loading ? (
             <div className="loading-text">Loading guides...</div>
