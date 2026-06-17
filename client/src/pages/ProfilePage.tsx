@@ -7,6 +7,13 @@ import { api } from '../api'
 export function ProfilePage() {
   const { user } = useAuth()
   const navigate = useNavigate()
+
+  useEffect(() => {
+    if (!user) {
+      navigate('/login', { replace: true })
+    }
+  }, [user, navigate])
+
   const [guides, setGuides] = useState<BusinessGuide[]>([])
 
   useEffect(() => {

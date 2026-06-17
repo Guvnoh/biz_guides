@@ -28,8 +28,14 @@ export function MobileTabBar() {
         )
       })}
       <button
-        className={`mobile-tab-item${location.pathname === '/profile' || location.pathname === '/settings' ? ' active' : ''}`}
-        onClick={() => navigate(user?.role === 'admin' ? '/settings' : '/profile')}
+        className={`mobile-tab-item${location.pathname === '/profile' || location.pathname === '/settings' || location.pathname === '/login' || location.pathname === '/signup' ? ' active' : ''}`}
+        onClick={() => {
+          if (!user) {
+            navigate('/login')
+          } else {
+            navigate(user.role === 'admin' ? '/settings' : '/profile')
+          }
+        }}
       >
         <span className="tab-icon">{user ? '👤' : '🔑'}</span>
         <span>{user ? 'Profile' : 'Sign In'}</span>
