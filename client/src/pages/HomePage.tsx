@@ -77,9 +77,9 @@ export function HomePage() {
                   </div>
                   <div className="card-body">
                     <h3>{guide.name}</h3>
-                    <div className="card-desc">
-                      Step-by-step guide to launch your {guide.name.toLowerCase()} business.
-                    </div>
+                    {/*<div className="card-desc">*/}
+                    {/*  Step-by-step guide to launch your {guide.name.toLowerCase()} business.*/}
+                    {/*</div>*/}
                   </div>
                 </div>
               ))}

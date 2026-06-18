@@ -14,6 +14,7 @@ export interface BusinessGuide {
   videoUrl: string
   price: number
   isUnlocked?: boolean
+  hasFullContent?: boolean
 }
 
 export interface QaItem {

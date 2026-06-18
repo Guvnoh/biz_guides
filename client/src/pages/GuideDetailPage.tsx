@@ -123,147 +123,105 @@ export function GuideDetailPage() {
   return (
     <>
       <div className="page-container" style={{ paddingTop: 40 }}>
-        <button className="back-link" onClick={() => navigate(-1)}>
-          <span className="back-arrow">{'←'}</span>
-          Back to guides
-        </button>
-        <h1 style={{ marginTop: 16, marginBottom: 24 }}>{guide.name}</h1>
-        <div className="video-section">
-          <VideoPlayer videoUrl={guide.videoUrl} />
-        </div>
-
-        <div className="content-grid">
-          <div className="content-main">
-            <div className="guide-content">
-              <h2>Free Overview</h2>
-              <div className="content-blocks">
-                {renderContent(guide.freeContent)}
-              </div>
-
-              {unlocked && (guide.fullContent?.length ?? 0) > 0 && (
-                <>
-                  <div className="full-content-divider">
-                    <span>Full Guide</span>
-                  </div>
-                  <div className="content-blocks">
-                    {renderContent(guide.fullContent)}
-                  </div>
-                </>
-              )}
-            </div>
-
-            <div className="interaction-section">
-              {user ? (
-                <div className="interaction-grid">
-                  <div className="interaction-card">
-                    <h4>
-                      <span className="section-icon">{'💬'}</span>
-                      Ask a Question
-                    </h4>
-                    <textarea
-                      placeholder={`Ask a question about ${guide.name}...`}
-                      value={qaText}
-                      onChange={(e) => setQaText(e.target.value)}
-                      disabled={qaSubmitted}
-                    />
-                    {qaError && <div className="field-error">{qaError}</div>}
-                    {qaSubmitted ? (
-                      <div className="rating-submitted">Question submitted!</div>
-                    ) : (
-                      <button
-                        className="btn-submit"
-                        disabled={!qaText.trim()}
-                        onClick={handleSubmitQuestion}
-                      >
-                        Submit Question
-                      </button>
-                    )}
-                  </div>
-
-                  <div className="interaction-card">
-                    <h4>
-                      <span className="section-icon">{'⭐'}</span>
-                      Rate this guide
-                    </h4>
-                    <div className="stars">
-                      {[1, 2, 3, 4, 5].map((i) => (
-                        <button
-                          key={i}
-                          className={i <= rating ? 'active' : ''}
-                          onClick={() => setRating(i)}
-                          disabled={submittedRating > 0}
-                        >
-                          {i <= rating ? '★' : '☆'}
-                        </button>
-                      ))}
-                    </div>
-                    {ratingError && <div className="field-error">{ratingError}</div>}
-                    {submittedRating === 0 ? (
-                      <button
-                        className="btn-rate"
-                        disabled={rating === 0}
-                        onClick={handleSubmitRating}
-                      >
-                        Submit Rating
-                      </button>
-                    ) : (
-                      <div className="rating-submitted">
-                        You rated this guide {submittedRating}/5
-                      </div>
-                    )}
-                  </div>
-                </div>
-              ) : (
-                <div className="interaction-signin">
-                  <p>Sign in to ask questions and rate this guide</p>
-                  <button className="btn-auth" onClick={() => navigate('/login')}>Sign In</button>
-                </div>
-              )}
-            </div>
+        <div className="guide-content">
+          <button className="back-link" onClick={() => navigate(-1)}>
+            <span className="back-arrow">{'←'}</span>
+            Back to guides
+          </button>
+          <h1 style={{ marginTop: 16, marginBottom: 24 }}>{guide.name}</h1>
+          <div className="video-section">
+            <VideoPlayer videoUrl={guide.videoUrl} />
           </div>
 
-          {!isAdmin && (
-            <div className="content-sidebar">
-              <div className="sidebar-card">
-                <img
-                  className="sidebar-image"
-                  src={guide.imageUrl}
-                  alt={guide.name}
-                  loading="lazy"
-                  onError={onImageError}
-                />
-                <div className="sidebar-card-body">
-                  <h3>{unlocked ? 'Full Guide: Unlocked' : 'Unlock Full Guide'}</h3>
-                  {unlocked ? (
-                    <div className="unlocked-content">
-                      <h4>
-                        <span className="section-icon">{'✅'}</span>
-                        You have full access
-                      </h4>
-                      <p>The complete guide with tips, resources, and insider knowledge has been unlocked.</p>
-                    </div>
-                  ) : (
-                    <>
-                      <p>
-                        Get the complete guide with detailed information, insider tips, and resources to launch your {guide.name.toLowerCase()} business the right way.
-                      </p>
-                      <div className="price">
-                         ₦{(guide.price / 100).toLocaleString()} <span className="price-sub">one-time payment</span>
-                      </div>
-                      {user ? (
-                        <button className="btn-unlock" onClick={() => setShowPayment(true)}>
-                          <span className="btn-icon-img">{'💳'}</span>
-                          Pay with Paystack
-                        </button>
-                      ) : (
-                        <button className="btn-unlock" onClick={() => navigate('/login')}>
-                          Sign in to unlock
-                        </button>
-                      )}
-                    </>
-                  )}
-                </div>
+          {guide.hasFullContent && !unlocked && <h2>Free Overview</h2>}
+          {!guide.hasFullContent && <h2>About This Guide</h2>}
+          <div className="content-blocks">
+            {renderContent(guide.freeContent)}
+            {!unlocked && guide.hasFullContent && (
+              <button className="continue-reading-btn" onClick={() => user ? setShowPayment(true) : navigate('/login')}>
+                Continue reading...
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <polyline points="9 18 15 12 9 6" />
+                </svg>
+              </button>
+            )}
+          </div>
+
+          {unlocked && guide.hasFullContent && (
+            <>
+              <h2>Full Guide</h2>
+              <div className="content-blocks">
+                {renderContent(guide.fullContent!)}
               </div>
+            </>
+          )}
+        </div>
+
+        <div className="interaction-section">
+          {user ? (
+            <div className="interaction-grid">
+              <div className="interaction-card">
+                <h4>
+                  <span className="section-icon">{'💬'}</span>
+                  Ask a Question
+                </h4>
+                <textarea
+                  placeholder={`Ask a question about ${guide.name}...`}
+                  value={qaText}
+                  onChange={(e) => setQaText(e.target.value)}
+                  disabled={qaSubmitted}
+                />
+                {qaError && <div className="field-error">{qaError}</div>}
+                {qaSubmitted ? (
+                  <div className="rating-submitted">Question submitted!</div>
+                ) : (
+                  <button
+                    className="btn-submit"
+                    disabled={!qaText.trim()}
+                    onClick={handleSubmitQuestion}
+                  >
+                    Submit Question
+                  </button>
+                )}
+              </div>
+
+              <div className="interaction-card">
+                <h4>
+                  <span className="section-icon">{'⭐'}</span>
+                  Rate this guide
+                </h4>
+                <div className="stars">
+                  {[1, 2, 3, 4, 5].map((i) => (
+                    <button
+                      key={i}
+                      className={i <= rating ? 'active' : ''}
+                      onClick={() => setRating(i)}
+                      disabled={submittedRating > 0}
+                    >
+                      {i <= rating ? '★' : '☆'}
+                    </button>
+                  ))}
+                </div>
+                {ratingError && <div className="field-error">{ratingError}</div>}
+                {submittedRating === 0 ? (
+                  <button
+                    className="btn-rate"
+                    disabled={rating === 0}
+                    onClick={handleSubmitRating}
+                  >
+                    Submit Rating
+                  </button>
+                ) : (
+                  <div className="rating-submitted">
+                    You rated this guide {submittedRating}/5
+                  </div>
+                )}
+              </div>
+            </div>
+          ) : (
+            <div className="interaction-signin">
+              <p>Sign in to ask questions and rate this guide</p>
+              <button className="btn-auth" onClick={() => navigate('/login')}>Sign In</button>
             </div>
           )}
         </div>

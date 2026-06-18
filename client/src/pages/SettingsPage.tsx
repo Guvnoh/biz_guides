@@ -48,42 +48,46 @@ export function SettingsPage() {
 
   return (
     <div className="page-container">
-      <div className="profile-header-section">
-        <div className="profile-avatar">
-          <span className="avatar-icon">{'⚙️'}</span>
+      <div className="settings-page">
+        <div className="profile-header-section">
+          <div className="profile-avatar">
+            <span className="avatar-icon">⚙️</span>
+          </div>
+          <div className="profile-name">Settings</div>
+          <div className="profile-subtitle">
+            Manage your account
+            <span>{user?.email}</span>
+            {user?.phone && <span>{user.phone}</span>}
+          </div>
         </div>
-        <div className="profile-name">Settings</div>
-        <div className="profile-subtitle">
-          Manage your account
-          {user?.email && <span style={{ display: 'block', marginTop: 4, fontSize: 13 }}>{user.email}</span>}
-          {user?.phone && <span style={{ display: 'block', fontSize: 13 }}>{user.phone}</span>}
-        </div>
-      </div>
 
-      <div style={{ maxWidth: 520, margin: '0 auto', paddingBottom: 64 }}>
-        <div className="profile-card" style={{ marginBottom: 24 }}>
+        <div className="settings-card">
           <h3>Account Info</h3>
           {user?.name && (
-            <div style={{ marginBottom: 12 }}>
-              <div style={{ fontSize: 12, color: 'var(--light-text)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 2 }}>Name</div>
-              <div style={{ fontSize: 15, color: 'var(--dark-text)' }}>{user.name}</div>
+            <div className="settings-field">
+              <div className="settings-field-label">Name</div>
+              <div className="settings-field-value">{user.name}</div>
             </div>
           )}
           {user?.email && (
-            <div style={{ marginBottom: 12 }}>
-              <div style={{ fontSize: 12, color: 'var(--light-text)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 2 }}>Email</div>
-              <div style={{ fontSize: 15, color: 'var(--dark-text)' }}>{user.email}</div>
+            <div className="settings-field">
+              <div className="settings-field-label">Email</div>
+              <div className="settings-field-value">{user.email}</div>
             </div>
           )}
           {user?.phone && (
-            <div style={{ marginBottom: 12 }}>
-              <div style={{ fontSize: 12, color: 'var(--light-text)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 2 }}>Phone</div>
-              <div style={{ fontSize: 15, color: 'var(--dark-text)' }}>{user.phone}</div>
+            <div className="settings-field">
+              <div className="settings-field-label">Phone</div>
+              <div className="settings-field-value">{user.phone}</div>
             </div>
           )}
-          <div style={{ marginBottom: 16 }}>
-            <div style={{ fontSize: 12, color: 'var(--light-text)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 2 }}>Role</div>
-            <div style={{ fontSize: 15, color: 'var(--dark-text)' }}>{user?.role === 'admin' ? 'Administrator' : 'User'}</div>
+          <div className="settings-field">
+            <div className="settings-field-label">Role</div>
+            <div className="settings-field-value">
+              <span className={`settings-role-badge ${user?.role === 'admin' ? 'admin' : 'user'}`}>
+                {user?.role === 'admin' ? 'Administrator' : 'User'}
+              </span>
+            </div>
           </div>
           <button
             className="btn-settings-logout"
@@ -110,7 +114,7 @@ export function SettingsPage() {
           />
         )}
 
-        <div className="password-section" style={{ maxWidth: 520 }}>
+        <div className="settings-card">
           <h3>Change Password</h3>
           {passwordMsg && (
             <div className={passwordMsg.type === 'success' ? 'success-msg' : 'error-msg'}>

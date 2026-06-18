@@ -7,12 +7,17 @@ const tabs = [
   { path: '/qa', label: 'Q&A', icon: '💬' },
 ]
 
+const adminTab = { path: '/admin', label: 'Admin', icon: '🛡️' }
+
 export function MobileTabBar() {
   const location = useLocation()
   const navigate = useNavigate()
   const { user } = useAuth()
 
-  const visibleTabs = user ? tabs : tabs.filter((tab) => tab.path !== '/qa')
+  let visibleTabs = user ? tabs : tabs.filter((tab) => tab.path !== '/qa')
+  if (user?.role === 'admin') {
+    visibleTabs = [...visibleTabs.slice(0, 1), adminTab, ...visibleTabs.slice(1)]
+  }
 
   return (
     <div className="mobile-tab-bar">

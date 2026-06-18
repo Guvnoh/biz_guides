@@ -58,6 +58,7 @@ router.get('/admin/:id', requireAdmin, async (req: Request, res: Response) => {
     }
     const result = guide.toObject()
     ;(result as any).isUnlocked = true
+    ;(result as any).hasFullContent = (result as any).fullContent?.length > 0
     res.json(result)
   } catch {
     res.status(500).json({ error: 'Failed to fetch guide' })
@@ -96,6 +97,7 @@ router.get('/:id', async (req: Request, res: Response) => {
 
     const result = guide.toObject()
     ;(result as any).isUnlocked = isUnlocked || isAdmin
+    ;(result as any).hasFullContent = (result as any).fullContent?.length > 0
     if (!isUnlocked && !isAdmin) {
       delete (result as any).fullContent
     }

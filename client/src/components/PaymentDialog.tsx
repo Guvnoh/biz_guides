@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { createPortal } from 'react-dom'
 import { api } from '../api'
 import { useAuth } from './AuthContext'
 
@@ -94,7 +95,7 @@ export function PaymentDialog({ guideName, guideId, amount, onClose, onSuccess }
     handler.openIframe()
   }
 
-  return (
+  return createPortal(
     <div className="dialog-overlay" onClick={() => !loading && onClose()}>
       <div className="dialog" onClick={(e) => e.stopPropagation()}>
         <h3>Unlock Full Guide</h3>
@@ -130,7 +131,8 @@ export function PaymentDialog({ guideName, guideId, amount, onClose, onSuccess }
           </button>
         )}
       </div>
-    </div>
+    </div>,
+    document.body
   )
 }
 
